@@ -799,8 +799,8 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     final todoAll = all.where((s) => _todayLog(s.id) == null && !tested(s)).toList();
     final absentCandidates = todoAll;
     final absent = doneAll.where((s) {
-      final l = _todayLog(s.id)!;
-      return l['status'] == 'absent' || l['status'] == 'excused';
+      final l = _todayLog(s.id);
+      return l != null && (l['status'] == 'absent' || l['status'] == 'excused');
     }).length;
     final pending = _logs.where((l) => l['_pending'] == true).length;
     final holiday = _holidayAll || _holidayHalaqa;
