@@ -239,8 +239,10 @@ class _NewExamScreenState extends State<NewExamScreen> {
   Widget _prevBox() {
     final p = _prev!;
     final failed = p['passed'] != true;
-    final result = p['closed'] == true ? 'لم يجتز – أُغلق الاختبار' : (failed ? 'لم يجتز' : 'ناجح');
-    final total = p['closed'] == true ? '' : ' (${fmt(p['total'])})';
+    final result = p['approval'] == true
+        ? 'اجتياز معتمد من الإدارة'
+        : p['closed'] == true ? 'لم يجتز – أُغلق الاختبار' : (failed ? 'لم يجتز' : 'ناجح');
+    final total = p['closed'] == true || p['total'] == null ? '' : ' (${fmt(p['total'])})';
     final details = 'آخر نتيجة: $result$total — ${p['createdAtText'] ?? ''} — المختبر: ${p['examinerName'] ?? ''}';
     final String head;
     final Color bg, fg;

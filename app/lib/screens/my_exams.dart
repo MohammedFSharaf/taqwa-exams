@@ -10,8 +10,9 @@ import 'widgets.dart';
 class MyExamsScreen extends StatefulWidget {
   const MyExamsScreen({super.key});
 
-  static String resultText(Map<String, dynamic> e) =>
-      e['closed'] == true ? 'أُغلق' : (e['passed'] == true ? 'ناجح' : 'لم يجتز');
+  static String resultText(Map<String, dynamic> e) => e['approval'] == true
+      ? 'معتمد'
+      : e['closed'] == true ? 'أُغلق' : (e['passed'] == true ? 'ناجح' : 'لم يجتز');
 
   static void details(BuildContext context, Map<String, dynamic> e) {
     final qs = (e['questions'] as List?) ?? [];
@@ -34,6 +35,10 @@ class MyExamsScreen extends StatefulWidget {
         row('الحلقة', '${e['halaqaName'] ?? ''}'),
         row('المختبر', '${e['examinerName'] ?? ''}'),
         Divider(color: ctx.line),
+        if (e['approval'] == true) ...[
+          row('النتيجة', 'اجتياز معتمد من الإدارة', bold: true),
+          if ((e['notes'] ?? '').toString().isNotEmpty) row('السبب', '${e['notes']}'),
+        ] else ...[
         for (var i = 0; i < qs.length; i++)
           row('السؤال ${i + 1}',
               qs[i] == null ? '—' : '${fmt(qs[i]['score'])}  (أخطاء ${qs[i]['errors']}، تنبيهات ${qs[i]['alerts']})'),
@@ -45,6 +50,7 @@ class MyExamsScreen extends StatefulWidget {
         row('النتيجة', resultText(e), bold: true),
         if (e['closeReason'] != null) row('سبب الإغلاق', '${e['closeReason']}'),
         if ((e['notes'] ?? '').toString().isNotEmpty) row('ملاحظات', '${e['notes']}'),
+        ],
       ]),
     );
   }
@@ -217,7 +223,7 @@ class _ExamListState extends State<ExamList> {
               ]),
           ]),
         ),
-        Text(closed ? '—' : fmt(e['total']),
+        Text(closed ? '—' : e['approval'] == true ? '✓' : fmt(e['total']),
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: fg)),
         const SizedBox(width: 10),
         Tag(MyExamsScreen.resultText(e), fg: fg, bg: bg),
