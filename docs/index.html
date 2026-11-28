@@ -2254,6 +2254,18 @@ document.addEventListener("click", ev => {
   const key = b.dataset.pg; PG[key] = +b.dataset.n; PG_RENDER()[key]();
   const anchor = b.closest(".card") || b.closest("section"); if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
 });
+// قائمة ⋯ تُفتح فوق كل شيء (لا تُقصّ داخل البطاقة ولا تُنشئ شريط تمرير)
+document.addEventListener("toggle", ev => {
+  const d = ev.target; if (!(d instanceof HTMLDetailsElement) || !d.classList.contains("more")) return;
+  const box = d.querySelector(".mbox"); if (!box) return;
+  if (!d.open){ box.style.cssText = ""; return; }
+  const r = d.querySelector("summary").getBoundingClientRect();
+  box.style.position = "fixed"; box.style.visibility = "hidden"; box.style.top = "0"; box.style.left = "0";
+  const h = box.offsetHeight, w = box.offsetWidth;
+  const top = r.bottom + 4 + h > innerHeight - 8 ? Math.max(8, r.top - 4 - h) : r.bottom + 4;
+  box.style.top = top + "px"; box.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px"; box.style.visibility = "";
+}, true);
+addEventListener("scroll", () => document.querySelectorAll("details.more[open]").forEach(d => d.open = false), true);
 document.addEventListener("click", ev => {
   document.querySelectorAll("details.more[open]").forEach(d => { if (!d.contains(ev.target) || ev.target.closest(".mbox button")) d.open = false; });
   const m = ev.target.closest("[data-more]"); if (m){ LIM[m.dataset.more] += 50; ({ exams: renderExams, students: renderStudents, audit: renderAudit })[m.dataset.more](); }
