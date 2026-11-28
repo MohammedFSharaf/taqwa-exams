@@ -1639,6 +1639,23 @@ function showDedication(){
 }
 document.addEventListener("click", ev => { if (ev.target.closest("[data-ded]")){ ev.preventDefault(); showDedication(); } });
 
+// الأرقام العربية (٠١٢…) في حقول الأرقام: تُحوَّل تلقائيًا، لأن المتصفح يرفضها ويترك الحقل فارغًا
+const AR_DIG = /[\u0660-\u0669\u06F0-\u06F9\u066B\u066C]/;
+function enDigits(t){ return String(t).replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, c => c.charCodeAt(0) - 0x6F0).replace(/[\u066B\u066C]/g, "."); }
+document.addEventListener("beforeinput", ev => {
+  const el = ev.target;
+  if (!(el instanceof HTMLInputElement) || !(el.type === "number" || "num" in el.dataset) || !ev.data || !AR_DIG.test(ev.data)) return;
+  ev.preventDefault();
+  if (el.type === "number") el.value = (el.value || "") + enDigits(ev.data);
+  else el.setRangeText(enDigits(ev.data), el.selectionStart, el.selectionEnd, "end");
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}, true);
+document.addEventListener("paste", ev => {
+  const el = ev.target, t = ev.clipboardData && ev.clipboardData.getData("text");
+  if (!(el instanceof HTMLInputElement) || !(el.type === "number" || "num" in el.dataset) || !t || !AR_DIG.test(t)) return;
+  ev.preventDefault(); el.value = enDigits(t).trim(); el.dispatchEvent(new Event("input", { bubbles: true }));
+}, true);
+
 // ===== النافذة =====
 function openDialog(title, bodyHtml, buttons, wide){
   $("dlg").classList.toggle("wide", !!wide);
@@ -1813,8 +1830,8 @@ function editExam(id){
     <table class="qtable"><thead><tr><th></th><th>الأخطاء</th><th>التنبيهات</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="muted">إذا وصل خصم سؤال إلى ${CLOSE_AT} علامات يُغلق الاختبار، واترك الأسئلة التي بعده فارغة.</p>
     <div class="grid2">
-      <label>أحكام التجويد (من 20)<input type="number" step="0.5" id="eTaj" value="${e.tajweed ?? ''}"></label>
-      <label>الأداء (من 5)<input type="number" step="0.5" id="ePerf" value="${e.performance ?? ''}"></label>
+      <label>أحكام التجويد (من 20)<input type="text" inputmode="decimal" data-num id="eTaj" value="${e.tajweed ?? ''}"></label>
+      <label>الأداء (من 5)<input type="text" inputmode="decimal" data-num id="ePerf" value="${e.performance ?? ''}"></label>
     </div>
     <label style="display:block;margin:10px 0"><input type="checkbox" id="eRetest" ${e.isRetest?'checked':''}> اختبار إعادة</label>
     <label class="muted">ملاحظات</label><textarea id="eNotes">${esc(e.notes)}</textarea>
@@ -1828,7 +1845,7 @@ function editExam(id){
       const type = parseInt($("eType").value);
       let startJuz = type === 30 ? 1 : parseInt($("eStart").value);
       if (startJuz + type - 1 > 30){ $("eErr").textContent = `الأجزاء تتجاوز 30: أقصى جزء بداية لهذا النوع هو ${31-type}`; return false; }
-      const num = v => v === "" ? null : parseFloat(v);
+      const num = v => { v = enDigits(v).replace(",", ".").trim(); return v === "" ? null : Number(v); };
       const r = computeExam(questions, num($("eTaj").value), num($("ePerf").value));
       if (r.error){ $("eErr").textContent = r.error; return false; }
       const stE = S.students.find(x => x.id === e.studentId), dE = e.pathDir || sDir(stE);
@@ -1889,8 +1906,8 @@ function addExamDialog(sid){
     <table class="qtable"><thead><tr><th></th><th>الأخطاء</th><th>التنبيهات</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="muted">إذا وصل خصم سؤال إلى ${CLOSE_AT} علامات يُغلق الاختبار، واترك الأسئلة التي بعده فارغة.</p>
     <div class="grid2">
-      <label>أحكام التجويد (من 20)<input type="number" step="0.5" id="eTaj"></label>
-      <label>الأداء (من 5)<input type="number" step="0.5" id="ePerf"></label>
+      <label>أحكام التجويد (من 20)<input type="text" inputmode="decimal" data-num id="eTaj"></label>
+      <label>الأداء (من 5)<input type="text" inputmode="decimal" data-num id="ePerf"></label>
     </div>
     <div id="nRes" style="margin:10px 0;font-weight:700"></div>
     <label class="muted">ملاحظات</label><textarea id="eNotes"></textarea>
@@ -1908,7 +1925,7 @@ function addExamDialog(sid){
     }},
     { text:"إلغاء" }
   ], true);
-  const num = v => v === "" ? null : parseFloat(v);
+  const num = v => { v = enDigits(v).replace(",", ".").trim(); return v === "" ? null : Number(v); };
   function calc(){
     const questions = [];
     for (let i=0;i<Q_COUNT;i++){ const ev = $("qe"+i).value, av = $("qa"+i).value;
