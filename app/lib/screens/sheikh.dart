@@ -316,6 +316,30 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     }
     return m == 0 ? '' : dayKey(DateTime.fromMillisecondsSinceEpoch(m));
   }
+  /// اختبار الطالب اليوم (ليس اعتمادًا إداريًا): يُعدّ حضورًا، ولا يُسجَّل غائبًا مع الباقين
+  Map<String, dynamic>? _todayExam(String sid) {
+    Map<String, dynamic>? best;
+    var bestMs = -1;
+    for (final e in _exams) {
+      if (e['studentId'] != sid || e['approval'] == true) continue;
+      final t = e['createdAt'];
+      if (t is! Timestamp) continue;
+      final d = t.toDate();
+      if (dayKey(d) != _today) continue;
+      if (d.millisecondsSinceEpoch > bestMs) {
+        bestMs = d.millisecondsSinceEpoch;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  static String examResultShort(Map<String, dynamic> e) => e['closed'] == true
+      ? 'أُغلق'
+      : e['passed'] == true
+          ? 'ناجح ${fmt(e['total'])}'
+          : 'لم يجتز ${fmt(e['total'])}';
+
   Map<String, dynamic>? _todayLog(String sid) {
     final x = _logs.where((l) => l['id'] == '${sid}_$_today');
     return x.isEmpty ? null : x.first;
@@ -770,6 +794,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     final done = students.where((s) => _todayLog(s.id) != null).toList();
     final doneAll = all.where((s) => _todayLog(s.id) != null).toList();
     final todoAll = all.where((s) => _todayLog(s.id) == null).toList();
+    final absentCandidates = todoAll.where((s) => _todayExam(s.id) == null).toList();
     final absent = doneAll.where((s) {
       final l = _todayLog(s.id)!;
       return l['status'] == 'absent' || l['status'] == 'excused';
@@ -848,7 +873,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                       ),
                     if (_showDone || _q.isNotEmpty)
                       for (final s in done) _studentRow(s, numbers[s.id] ?? 0),
-                    if (todoAll.isNotEmpty && !holiday && !_locked && _q.isEmpty)
+                    if (absentCandidates.isNotEmpty && !holiday && !_locked && _q.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 14),
                         child: OutlinedButton(
@@ -856,8 +881,8 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                             minimumSize: const Size.fromHeight(48),
                             foregroundColor: context.badFg,
                           ),
-                          onPressed: () => _markRestAbsent(todoAll),
-                          child: Text('تسجيل الباقين غائبين (${todoAll.length})'),
+                          onPressed: () => _markRestAbsent(absentCandidates),
+                          child: Text('تسجيل الباقين غائبين (${absentCandidates.length})'),
                         ),
                       ),
                   ],
@@ -870,6 +895,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
   Widget _studentRow(Student s, int number) {
     final st = _statusOf(s);
     final l = _todayLog(s.id);
+    final exToday = _todayExam(s.id);
     final warn = l == null ? null : _warning(l, st);
     final status = l == null ? null : (l['status'] ?? '').toString();
     final (Color stFg, Color stBg) = switch (status) {
@@ -992,6 +1018,13 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                         ? Text('لا يوجد تسميع سابق', style: TextStyle(color: context.sub, fontSize: 12))
                         : Padding(padding: const EdgeInsets.only(top: 5), child: LastRecital(recent: rec, compact: true));
                   }(),
+                if (exToday != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Tag('اختبر اليوم · ${examResultShort(exToday)}',
+                        fg: exToday['passed'] == true ? context.okFg : context.badFg,
+                        bg: exToday['passed'] == true ? context.okBg : context.badBg),
+                  ),
                 if (warn != null) Text(warn, style: TextStyle(color: context.goldFg, fontSize: 12)),
                 if (deadline != null && st.step != null) DeadlineTag(deadline, st.step!.reviewDays),
                 if (l != null && l['_pending'] == true)
