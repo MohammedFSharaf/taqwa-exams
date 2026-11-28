@@ -790,11 +790,14 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     final all = [..._students];
     final numbers = {for (var i = 0; i < all.length; i++) all[i].id: i + 1};
     final students = _q.isEmpty ? all : all.where((s) => s.name.contains(_q)).toList();
-    final todo = students.where((s) => _todayLog(s.id) == null).toList();
+    // من اختبر اليوم ولا جلسة له: حاضر، في قسم مستقل بلا زر تسجيل
+    bool tested(Student s) => _todayLog(s.id) == null && _todayExam(s.id) != null;
+    final todo = students.where((s) => _todayLog(s.id) == null && !tested(s)).toList();
+    final testedList = students.where(tested).toList();
     final done = students.where((s) => _todayLog(s.id) != null).toList();
-    final doneAll = all.where((s) => _todayLog(s.id) != null).toList();
-    final todoAll = all.where((s) => _todayLog(s.id) == null).toList();
-    final absentCandidates = todoAll.where((s) => _todayExam(s.id) == null).toList();
+    final doneAll = all.where((s) => _todayLog(s.id) != null || tested(s)).toList();
+    final todoAll = all.where((s) => _todayLog(s.id) == null && !tested(s)).toList();
+    final absentCandidates = todoAll;
     final absent = doneAll.where((s) {
       final l = _todayLog(s.id)!;
       return l['status'] == 'absent' || l['status'] == 'excused';
@@ -837,7 +840,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                         title: 'لا يوجد طلاب في الحلقة',
                         text: 'تضيف الإدارة الطلاب من لوحة الإدارة، ويظهرون هنا مباشرة.',
                       ),
-                    if (!_locked && all.isNotEmpty && todo.isEmpty && done.isNotEmpty && _q.isEmpty)
+                    if (!_locked && all.isNotEmpty && todo.isEmpty && (done.isNotEmpty || testedList.isNotEmpty) && _q.isEmpty)
                       Panel(
                         color: context.okBg,
                         child: Row(children: [
@@ -861,6 +864,10 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                                   : 'اضغط مطوّلًا على الطالب لتسجيل الغياب',
                               style: TextStyle(fontSize: 12, color: holiday ? context.goldFg : context.sub)),
                         ),
+                    ],
+                    if (testedList.isNotEmpty) ...[
+                      SectionLabel('اختبروا اليوم (${testedList.length})'),
+                      for (final s in testedList) _studentRow(s, numbers[s.id] ?? 0),
                     ],
                     if (done.isNotEmpty)
                       SectionLabel(
@@ -905,7 +912,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
       'norecite' => (context.badFg, context.badBg),
       _ => (context.sub, context.field),
     };
-    final Color avatar = switch (status) {
+    final Color avatar = l == null && _todayExam(s.id) != null ? okGreen : switch (status) {
       'recited' => okGreen,
       'absent' => const Color(0xFFC0392B),
       'excused' => const Color(0xFFC88A12),
@@ -946,7 +953,9 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     final deadline = st.mode == 'review_exam' ? reviewDaysLeft(s.pathDir, st, _logsOf(s.id), _lastPassDate(s.id)) : null;
     final holiday = _holidayAll || _holidayHalaqa;
     Widget action;
-    if (_locked && l == null) {
+    if (l == null && exToday != null) {
+      action = Tag('✓ اختبر', fg: context.okFg, bg: context.okBg);
+    } else if (_locked && l == null) {
       action = const SizedBox.shrink();
     } else if (_locked && l != null) {
       action = Tag(status == 'recited' ? '✓ إضافي' : statusText(status), fg: stFg, bg: stBg);
@@ -1021,7 +1030,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                 if (exToday != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Tag('اختبر اليوم · ${examResultShort(exToday)}',
+                    child: Tag(l == null ? 'نتيجة الاختبار: ${examResultShort(exToday)}' : 'اختبر اليوم · ${examResultShort(exToday)}',
                         fg: exToday['passed'] == true ? context.okFg : context.badFg,
                         bg: exToday['passed'] == true ? context.okBg : context.badBg),
                   ),
