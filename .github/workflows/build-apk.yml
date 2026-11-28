@@ -44,6 +44,11 @@ jobs:
 
       - uses: shorebirdtech/setup-shorebird@v1
 
+      - name: Screen tests (stop before publishing if a screen breaks)
+        run: |
+          flutter pub get
+          flutter test
+
       - name: Generate Android project
         run: |
           flutter create --platforms=android --org com.taqwa --project-name taqwa_exams .

@@ -187,9 +187,25 @@ class _SheikhLoginFormState extends State<SheikhLoginForm> {
 }
 
 // ===================== شاشة الحلقة لليوم =====================
+/// بيانات ثابتة لفحص الشاشة تلقائيًا دون قاعدة بيانات (لا تُستخدم في التطبيق)
+class SheikhTestData {
+  final List<Student> students;
+  final List<Map<String, dynamic>> logs, exams, progress, holidays;
+  final Map<String, dynamic> settings;
+  const SheikhTestData({
+    required this.students,
+    this.logs = const [],
+    this.exams = const [],
+    this.progress = const [],
+    this.holidays = const [],
+    this.settings = const {},
+  });
+}
+
 class SheikhHomeScreen extends StatefulWidget {
   final Map<String, dynamic> sheikh;
-  const SheikhHomeScreen({super.key, required this.sheikh});
+  final SheikhTestData? testData;
+  const SheikhHomeScreen({super.key, required this.sheikh, this.testData});
 
   @override
   State<SheikhHomeScreen> createState() => _SheikhHomeScreenState();
@@ -203,7 +219,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
   String _halaqaName = '';
   bool _loaded = false;
   bool _showDone = true;
-  bool _showLast = Repo.I.prefs.getBool('sheikh_show_last') ?? false;
+  late bool _showLast;
   String _q = '';
   /// اختيارات سورة البداية قبل وصولها من قاعدة البيانات
   final Map<String, Map<String, String>> _ordLocal = {};
@@ -231,6 +247,20 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
   @override
   void initState() {
     super.initState();
+    final t = widget.testData;
+    if (t != null) {
+      _showLast = false;
+      _students = t.students;
+      _logs = t.logs;
+      _exams = t.exams;
+      _progress = t.progress;
+      _holidays = t.holidays;
+      _settings = t.settings;
+      _halaqaName = 'حلقة تجريبية';
+      _loaded = true;
+      return;
+    }
+    _showLast = Repo.I.prefs.getBool('sheikh_show_last') ?? false;
     WidgetsBinding.instance.addPostFrameCallback((_) => checkForUpdate(context));
     void on<T>(Stream<T> s, void Function(T) f) => _subs.add(s.listen((v) {
           if (mounted) setState(() => f(v));
