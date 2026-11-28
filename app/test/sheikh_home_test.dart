@@ -58,7 +58,7 @@ final allDays = [0, 1, 2, 3, 4, 5, 6];
 final notToday = allDays.where((d) => d != jsDay(DateTime.now())).toList();
 
 Future<void> open(WidgetTester t, SheikhTestData d) async {
-  t.view.physicalSize = const Size(1080, 2400);
+  t.view.physicalSize = const Size(1080, 16000); // طويلة: كل الصفوف تُبنى (القائمة كسولة)
   t.view.devicePixelRatio = 2.75;
   addTearDown(t.view.reset);
   await t.pumpWidget(MaterialApp(
