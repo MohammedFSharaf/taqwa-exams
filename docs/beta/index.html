@@ -593,7 +593,7 @@
           <label>النتيجة
             <select id="fResult">
               <option value="">الكل</option><option value="pass">ناجح</option>
-              <option value="fail">لم يجتز</option><option value="closed">أُغلق الاختبار</option>
+              <option value="fail">لم يجتز</option><option value="closed">أُغلق الاختبار</option><option value="approval">اعتماد إداري</option>
             </select>
           </label>
           <label>إعادة
@@ -904,7 +904,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc,
-  writeBatch, serverTimestamp, query, orderBy, limit, deleteField }
+  writeBatch, serverTimestamp, query, orderBy, limit, deleteField, Timestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -932,8 +932,11 @@ function juzLabel(e){
 }
 function resultOf(e){ return e.closed ? "closed" : (e.passed ? "pass" : "fail"); }
 function resultText(e){
+  if (e.approval) return "اجتياز معتمد من الإدارة";
   return e.closed ? "لم يجتز – أُغلق الاختبار" : (e.passed ? "ناجح" : "لم يجتز");
 }
+// اعتماد الاجتياز: يُعدّ نجاحًا في الخطة، ولا يدخل في العلامات والإحصائيات
+function realExams(list){ return list.filter(e => !e.approval); }
 // ===== مسار الحفظ =====
 const DIRS = { desc: "من الناس (30 ← 1)", asc: "من البقرة (1 ← 30)" };
 const DEFAULT_STALL_DAYS = 60;
@@ -1254,6 +1257,7 @@ function listen(name, cb){
       const ids = new Set(snap.docs.map(d => d.id));
       if (SEEN[name]){
         for (const d of snap.docs){ if (SEEN[name].has(d.id)) continue; const x = { id:d.id, ...d.data() };
+          if (name === "exams" && x.source === "admin") continue;
           if (name === "exams") notify(`<b>وصل اختبار جديد</b>${esc(x.studentName)} — ${esc(juzLabel(x))} — ${x.closed ? "أُغلق" : (x.passed ? "ناجح " : "لم يجتز ") + fmtNum(x.total)}`, x.passed ? "" : "fail", () => studentRecord(x.studentId));
           else if (x.status === "pending") notify(`<b>طالب جديد بانتظار الموافقة</b>${esc(x.name)} — ${esc(halaqaName(x.halaqaId))}`, "", () => go("pending")); }
       }
@@ -1708,7 +1712,7 @@ function filteredExams(){
     if (h && e.halaqaId !== h) return false;
     if (ex && e.examinerName !== ex) return false;
     if (t && String(e.type) !== t) return false;
-    if (r && resultOf(e) !== r) return false;
+    if (r === "approval" ? !e.approval : (r && (resultOf(e) !== r || e.approval))) return false;
     if (rt === "1" && !e.isRetest) return false;
     if (rt === "0" && e.isRetest) return false;
     const d = examDate(e);
@@ -1719,13 +1723,13 @@ function filteredExams(){
 }
 
 function renderExams(){
-  const list = filteredExams();
-  const pass = list.filter(e=>resultOf(e)==="pass").length;
-  const closed = list.filter(e=>resultOf(e)==="closed").length;
-  $("examStats").innerHTML = `<span>عدد الاختبارات: <b>${list.length}</b></span>
+  const list = filteredExams(), real = realExams(list), apN = list.length - real.length;
+  const pass = real.filter(e=>resultOf(e)==="pass").length;
+  const closed = real.filter(e=>resultOf(e)==="closed").length;
+  $("examStats").innerHTML = `<span>عدد الاختبارات: <b>${real.length}</b></span>
     <span>ناجح: <b class="pass">${pass}</b></span>
-    <span>لم يجتز: <b class="fail">${list.length-pass}</b></span>
-    <span>منها أُغلق: <b class="closed">${closed}</b></span>`;
+    <span>لم يجتز: <b class="fail">${real.length-pass}</b></span>
+    <span>منها أُغلق: <b class="closed">${closed}</b></span>${apN ? `<span>اعتماد إداري: <b>${apN}</b></span>` : ""}`;
   let lastG = null;
   const shown = pageSlice("exams", list);
   $("examsBody").innerHTML = list.length ? shown.map(e => {
@@ -1760,6 +1764,15 @@ $("examsBody").addEventListener("click", ev => {
 
 function viewExam(id){
   const e = S.exams.find(x=>x.id===id);
+  if (e.approval){ openDialog("اعتماد اجتياز", `
+    <table class="detail">
+      <tr><td>الطالب</td><td><b>${esc(e.studentName)}</b></td></tr>
+      <tr><td>الحلقة</td><td>${esc(e.halaqaName)}</td></tr>
+      <tr><td>المرحلة</td><td>${esc(TYPES[e.type]||e.type)} — ${esc(juzLabel(e))}</td></tr>
+      <tr><td>التاريخ</td><td>${esc(dateText(e))}</td></tr>
+      <tr><td>النتيجة</td><td class="pass">${resultText(e)}</td></tr>
+      <tr><td>السبب</td><td>${esc(e.notes)||'<span class="muted">—</span>'}</td></tr>
+    </table>`, [{ text:"إغلاق" }]); return; }
   const qRows = (e.questions||[]).map((q,i) => q ? `<tr><td>السؤال ${i+1} (من 15)</td>
     <td>أخطاء: ${q.errors} · تنبيهات: ${q.alerts} · خصم: ${fmtNum(q.deduction)} · <b>العلامة: ${fmtNum(q.score)}</b></td></tr>`
     : `<tr><td>السؤال ${i+1}</td><td class="muted">لم يُختبر (أُغلق الاختبار)</td></tr>`).join("");
@@ -1783,6 +1796,7 @@ function viewExam(id){
 
 function editExam(id){
   const e = S.exams.find(x=>x.id===id);
+  if (e.approval){ approveDialog(e.studentId, e); return; }
   const qs = e.questions || [];
   const rows = Array.from({length:Q_COUNT}, (_,i) => {
     const q = qs[i];
@@ -1830,6 +1844,135 @@ function editExam(id){
   ]);
 }
 
+// ===== إضافة اختبار / اعتماد اجتياز من الإدارة =====
+// تاريخ ووقت بتوقيت غزة ← لحظة حقيقية
+function gazaMs(ds, ts){
+  const [y,m,d] = ds.split("-").map(Number), [h,mi] = (ts || "12:00").split(":").map(Number);
+  const want = Date.UTC(y, m-1, d, h, mi); let t = want - 2*3600e3;
+  for (let i = 0; i < 3; i++){ const g = gz(new Date(t)); t += want - Date.UTC(g.getFullYear(), g.getMonth(), g.getDate(), g.getHours(), g.getMinutes()); }
+  return t;
+}
+function nowParts(){ const n = nowG(), p = v => String(v).padStart(2,"0"); return { d: dayKey(n), t: `${p(n.getHours())}:${p(n.getMinutes())}` }; }
+function examBase(st, stp, ms){
+  const ts = Timestamp.fromMillis(ms);
+  return { authorUid: (auth.currentUser || {}).uid || "", deviceId: "admin", source: "admin",
+    studentId: st.id, studentName: st.name, halaqaId: st.halaqaId, halaqaName: halaqaName(st.halaqaId),
+    type: stp.type, startJuz: stp.start, endJuz: stp.end, pathDir: sDir(st),
+    createdAt: ts, createdAtText: dateText({ createdAt: { toDate: () => new Date(ms) } }), finishedAt: ts,
+    durationSeconds: null, syncedAt: serverTimestamp() };
+}
+// المراحل المتاحة: من مرحلة البداية، والافتراضي الاختبار التالي
+function stepSelectHtml(id, st, selKey, onlyOpen){
+  const p = studentPath(st), passed = passedKeys(st.id);
+  return `<select id="${id}">${p.steps.map((x,i) => i < p.first || (onlyOpen && passed.has(x.key) && x.key !== selKey) ? "" :
+    `<option value="${x.key}" ${x.key === selKey ? "selected" : ""}>${i+1}. ${esc(stepLabel(x))}${passed.has(x.key) ? " ✓" : ""}</option>`).join("")}</select>`;
+}
+function stepByKey(st, key){ return studentPath(st).steps.find(x => x.key === key); }
+function defaultStepKey(st){ const p = studentPath(st); return p.hafiz ? null : p.steps[p.next].key; }
+function futureMs(ms){ return ms > Date.now() + 5*60e3; }
+
+function addExamDialog(sid){
+  const st = stuById(sid); if (!st) return;
+  const key0 = defaultStepKey(st) || studentPath(st).steps[studentPath(st).steps.length-1].key, n = nowParts();
+  const exNames = sortAr([...S.examiners]).map(x => x.name);
+  const rows = Array.from({length:Q_COUNT}, (_,i) => `<tr><td>السؤال ${i+1}</td>
+      <td><input type="number" min="0" step="1" id="qe${i}"></td><td><input type="number" min="0" step="1" id="qa${i}"></td></tr>`).join("");
+  openDialog(`إضافة اختبار — ${st.name}`, `<div id="nWrap">
+    <label style="display:block;margin-bottom:10px">الاختبار${stepSelectHtml("nStep", st, key0, false)}</label>
+    <div class="muted" id="nStepInfo" style="margin:-4px 0 10px"></div>
+    <div class="grid2" style="margin-bottom:10px">
+      <label>تاريخ الاختبار<input type="date" id="nDate" value="${n.d}" max="${n.d}"></label>
+      <label>الوقت<input type="time" id="nTime" value="${n.t}"></label>
+      <label>المختبِر<select id="nExm">${exNames.map(x => `<option>${esc(x)}</option>`).join("")}<option value="الإدارة">الإدارة</option></select></label>
+      <label style="flex-direction:row;align-items:center;gap:6px;margin-top:22px"><input type="checkbox" id="eRetest"> اختبار إعادة</label>
+    </div>
+    <table class="qtable"><thead><tr><th></th><th>الأخطاء</th><th>التنبيهات</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="muted">إذا وصل خصم سؤال إلى ${CLOSE_AT} علامات يُغلق الاختبار، واترك الأسئلة التي بعده فارغة.</p>
+    <div class="grid2">
+      <label>أحكام التجويد (من 20)<input type="number" step="0.5" id="eTaj"></label>
+      <label>الأداء (من 5)<input type="number" step="0.5" id="ePerf"></label>
+    </div>
+    <div id="nRes" style="margin:10px 0;font-weight:700"></div>
+    <label class="muted">ملاحظات</label><textarea id="eNotes"></textarea>
+    <div class="err" id="eErr"></div></div>`, [
+    { text:"حفظ الاختبار", cls:"primary", onClick: async () => {
+      const r = calc(); if (r.error){ $("eErr").textContent = r.error; return false; }
+      const stp = stepByKey(st, $("nStep").value); if (!stp){ $("eErr").textContent = "اختر الاختبار"; return false; }
+      if (!$("nDate").value){ $("eErr").textContent = "اختر التاريخ"; return false; }
+      const ms = gazaMs($("nDate").value, $("nTime").value);
+      if (futureMs(ms)){ $("eErr").textContent = "لا يمكن أن يكون تاريخ الاختبار في المستقبل"; return false; }
+      const data = { ...examBase(st, stp, ms), ...r, examinerName: $("nExm").value, isRetest: $("eRetest").checked, notes: $("eNotes").value.trim() };
+      await addDoc(collection(db,"exams"), data);
+      audit("إضافة اختبار من الإدارة", st.name, dateText(data), null, examBrief(data));
+      toast("تمت إضافة الاختبار");
+    }},
+    { text:"إلغاء" }
+  ], true);
+  const num = v => v === "" ? null : parseFloat(v);
+  function calc(){
+    const questions = [];
+    for (let i=0;i<Q_COUNT;i++){ const ev = $("qe"+i).value, av = $("qa"+i).value;
+      questions.push(ev === "" && av === "" ? null : { errors: parseInt(ev||"0"), alerts: parseInt(av||"0") }); }
+    return computeExam(questions, num($("eTaj").value), num($("ePerf").value));
+  }
+  const stepInfo = () => {
+    const stp = stepByKey(st, $("nStep").value); if (!stp) return;
+    const prev = S.exams.filter(e => e.studentId === sid && e.type === stp.type && e.startJuz === stp.start);
+    $("eRetest").checked = prev.length > 0;
+    $("nStepInfo").innerHTML = prev.some(e => e.passed) ? `<span class="closed">الطالب ناجح سابقًا في هذا الاختبار.</span>`
+      : prev.length ? `دخل هذا الاختبار ${prev.length} ${prev.length === 1 ? "مرة" : "مرات"} قبل ذلك، فيُسجَّل إعادة.` : "";
+  };
+  const live = () => { const r = calc();
+    $("nRes").innerHTML = r.error ? "" : r.closed ? `<span class="closed">أُغلق الاختبار — ${esc(r.closeReason)}</span>`
+      : `المجموع: ${fmtNum(r.total)} من 100 — <span class="${r.passed ? "pass" : "fail"}">${r.passed ? "ناجح" : "لم يجتز"}</span>`; };
+  $("nStep").onchange = stepInfo; stepInfo();
+  $("nWrap").addEventListener("input", live);
+}
+
+function approveDialog(sid, e){
+  const st = stuById(sid); if (!st){ toast("الطالب غير موجود"); return; }
+  const key = e ? e.type + "|" + e.startJuz : defaultStepKey(st);
+  if (!key){ toast("الطالب أتمّ خطة المركز"); return; }
+  const n = e ? (() => { const d = examDate(e), p = v => String(v).padStart(2,"0"); return { d: dayKey(d), t: `${p(d.getHours())}:${p(d.getMinutes())}` }; })() : nowParts();
+  const today = nowParts().d;
+  openDialog(e ? `تعديل اعتماد الاجتياز — ${st.name}` : `اعتماد اجتياز — ${st.name}`, `
+    <p class="muted" style="margin-top:0">لطالب اختبر خارج التطبيق (ورقيًا أو في مركز آخر). يُعدّ ناجحًا في المرحلة وينتقل للتي بعدها، ولا يدخل في متوسطات العلامات ولا إحصائيات المختبرين.</p>
+    <label style="display:block;margin-bottom:10px">المرحلة${e ? `<select disabled><option>${esc(TYPES[e.type] || "")} — ${esc(juzLabel(e))}</option></select>` : stepSelectHtml("apStep", st, key, true)}</label>
+    <div class="muted" id="apInfo" style="margin:-4px 0 10px"></div>
+    <label style="display:block;margin-bottom:10px">تاريخ الاجتياز<input type="date" id="apDate" value="${n.d}" max="${today}"></label>
+    <label style="display:block">السبب<textarea id="apReason" placeholder="مثال: اختبر ورقيًا بتاريخ ... عند المختبر ...">${esc(e ? e.notes : "")}</textarea></label>
+    <div class="err" id="apErr"></div>`, [
+    { text: e ? "حفظ" : "اعتماد", cls:"primary", onClick: async () => {
+      const reason = $("apReason").value.trim();
+      if (!reason){ $("apErr").textContent = "اكتب السبب"; return false; }
+      if (!$("apDate").value){ $("apErr").textContent = "اختر التاريخ"; return false; }
+      const ms = gazaMs($("apDate").value, $("apDate").value === n.d ? n.t : "12:00");
+      if (futureMs(ms)){ $("apErr").textContent = "لا يمكن أن يكون التاريخ في المستقبل"; return false; }
+      if (e){
+        const ts = Timestamp.fromMillis(ms);
+        const upd = { notes: reason, createdAt: ts, finishedAt: ts, createdAtText: dateText({ createdAt: { toDate: () => new Date(ms) } }), editedAt: serverTimestamp() };
+        await updateDoc(doc(db,"exams",e.id), upd);
+        audit("تعديل اعتماد اجتياز", st.name, examBrief(e), e.notes || "", reason);
+        toast("تم الحفظ"); return;
+      }
+      const stp = stepByKey(st, $("apStep").value); if (!stp){ $("apErr").textContent = "اختر المرحلة"; return false; }
+      const data = { ...examBase(st, stp, ms), approval: true, passed: true, closed: false, closedAtQuestion: null, closeReason: null,
+        questions: [], tajweed: null, performance: null, total: null, examinerName: "اعتماد إداري", isRetest: false, notes: reason };
+      await addDoc(collection(db,"exams"), data);
+      audit("اعتماد اجتياز", st.name, stepLabel(stp), null, reason);
+      toast("تم اعتماد الاجتياز");
+    }},
+    { text:"إلغاء" }
+  ]);
+  if (e) return;
+  const info = () => {
+    const p = studentPath(st), i = p.steps.findIndex(x => x.key === $("apStep").value);
+    const skip = i > p.next ? i - p.next : 0;
+    $("apInfo").innerHTML = skip ? `<span class="closed">المراحل التي قبلها (${skip}) تُعدّ منتهية أيضًا.</span>` : "";
+  };
+  $("apStep").onchange = info; info();
+}
+
 function examRow(e){
   const r = { "اليوم والتاريخ": dateText(e), "اسم الطالب": e.studentName, "الحلقة": e.halaqaName,
     "نوع الاختبار": TYPES[e.type]||e.type, "الأجزاء": juzLabel(e), "اسم المختبر": e.examinerName,
@@ -1837,7 +1980,7 @@ function examRow(e){
   for (let i=0;i<Q_COUNT;i++){ const q=(e.questions||[])[i]; r[`السؤال ${i+1}`] = q ? q.score : ""; }
   r["أحكام التجويد"] = e.closed ? "" : e.tajweed;
   r["الأداء"] = e.closed ? "" : e.performance;
-  r["المجموع"] = e.closed ? "" : e.total;
+  r["المجموع"] = e.closed || e.approval ? "" : e.total;
   r["النتيجة"] = resultText(e);
   r["سبب الإغلاق"] = e.closeReason || "";
   r["مدة الاختبار"] = fmtDur(e.durationSeconds);
@@ -2052,8 +2195,8 @@ function avatarOf(sid, name){
   const ini = (parts[0] === "عبد" && parts[1] ? parts[1] : parts[0] || "").charAt(0);
   return `<span class="av" style="background:${hqColor(st.halaqaId)}">${esc(ini)}</span>`;
 }
-function resPill(e){ return `<span class="rpill ${resultOf(e)}">${e.closed ? "أُغلق" : e.passed ? "ناجح" : "لم يجتز"}</span>`; }
-function markHtml(e){ if (e.closed) return `<span class="mk lo">—</span>`; const t = +e.total || 0; return `<span class="mk ${t >= 95 ? "hi" : t >= 85 ? "ok" : "lo"}">${fmtNum(e.total)}</span>`; }
+function resPill(e){ if (e.approval) return `<span class="rpill pass">معتمد</span>`; return `<span class="rpill ${resultOf(e)}">${e.closed ? "أُغلق" : e.passed ? "ناجح" : "لم يجتز"}</span>`; }
+function markHtml(e){ if (e.approval) return `<span class="muted">—</span>`; if (e.closed) return `<span class="mk lo">—</span>`; const t = +e.total || 0; return `<span class="mk ${t >= 95 ? "hi" : t >= 85 ? "ok" : "lo"}">${fmtNum(e.total)}</span>`; }
 function moreMenu(items){ return `<details class="more"><summary>⋯</summary><div class="mbox">${items}</div></details>`; }
 function emptyHtml(text){
   return `<div class="empty"><svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="7" width="30" height="36" rx="4"/><path d="M16 17h16M16 24h16M16 31h9"/></svg>${esc(text)}</div>`;
@@ -2190,9 +2333,9 @@ function renderBadges(){
 function renderHome(){
   const now = nowG(), tk = dayKey(now), mk = tk.slice(0,7);
   const pm = dayKey(new Date(now.getFullYear(), now.getMonth()-1, 1)).slice(0,7);
-  const exToday = S.exams.filter(e => { const d = examDate(e); return d && dayKey(d) === tk; });
+  const exToday = realExams(S.exams).filter(e => { const d = examDate(e); return d && dayKey(d) === tk; });
   const exPass = exToday.filter(e=>e.passed).length;
-  const inMonth = m => S.exams.filter(e => { const d = examDate(e); return d && dayKey(d).slice(0,7) === m; });
+  const inMonth = m => realExams(S.exams).filter(e => { const d = examDate(e); return d && dayKey(d).slice(0,7) === m; });
   const mList = inMonth(mk), pList = inMonth(pm);
   const mRate = pct(mList.filter(e=>e.passed).length, mList.length), pRate = pct(pList.filter(e=>e.passed).length, pList.length);
   const diff = Math.round((mRate - pRate) * 10) / 10;
@@ -2295,14 +2438,15 @@ function renderStudentPage(){
   const ls = logsOf(sid);
   const now = nowG(), wk = new Date(now); wk.setDate(now.getDate() - ((now.getDay() + 1) % 7));
   const W = aggLogs(ls.filter(l => l.date >= dayKey(wk))), M = aggLogs(ls.filter(l => l.date >= dayKey(new Date(now.getFullYear(), now.getMonth(), 1))));
-  const pass = exams.filter(e=>e.passed).length;
+  const realEx = realExams(exams), pass = realEx.filter(e=>e.passed).length, apN = exams.length - realEx.length;
   const sh = st ? S.sheikhs.filter(x => x.halaqaId === st.halaqaId).map(x=>x.name).join("، ") : "";
   let pathCard = "";
   if (st){
     const p = studentPath(st), passed = passedKeys(sid);
     const doneN = p.steps.slice(p.first).filter(x => passed.has(x.key)).length, total = p.steps.length - p.first;
     let d = null; try { d = dailyOf(st); } catch(_){}
-    const cells = p.steps.map((x,i) => `<span class="${i < p.first ? "ex" : passed.has(x.key) ? "on" : (i === p.next && !p.hafiz) ? "cur" : ""}" title="${i+1}. ${esc(stepLabel(x))}"></span>`).join("");
+    const apKeys = new Set(exams.filter(e => e.approval).map(e => e.type + "|" + e.startJuz));
+    const cells = p.steps.map((x,i) => `<span class="${i < p.first ? "ex" : passed.has(x.key) ? "on" : (i === p.next && !p.hafiz) ? "cur" : ""}" title="${i+1}. ${esc(stepLabel(x))}${apKeys.has(x.key) ? " (اعتماد إداري)" : ""}"></span>`).join("");
     pathCard = `<div class="card">
       <div class="info4">
         <div><div class="muted">الحلقة</div>${esc(hName)}${sh ? `<div class="muted">${esc(sh)}</div>` : ""}</div>
@@ -2331,20 +2475,22 @@ function renderStudentPage(){
       <div class="kpi"><div class="l">حفظ هذا الأسبوع</div><div class="v">${fp(W.newPages)} ص</div><div class="s">${W.sessions} جلسة</div></div>
       <div class="kpi"><div class="l">مراجعة هذا الأسبوع</div><div class="v">${fp(W.reviewPages)} ص</div><div class="s">الشهر: ${fp(M.reviewPages)} ص</div></div>
       <div class="kpi"><div class="l">الحضور هذا الشهر</div><div class="v">${M.sessions ? M.attendance + "%" : "—"}</div><div class="s">${M.sessions} جلسة · غائب ${M.absent} · بعذر ${M.excused}</div></div>
-      <div class="kpi"><div class="l">الاختبارات</div><div class="v">${exams.length}</div><div class="s">${pass} ناجح · ${exams.length - pass} لم يجتز</div></div>
+      <div class="kpi"><div class="l">الاختبارات</div><div class="v">${realEx.length}</div><div class="s">${pass} ناجح · ${realEx.length - pass} لم يجتز${apN ? ` · ${apN} معتمد` : ""}</div></div>
     </div>
     ${st ? `<div class="card">${dailyRecordHtml(sid)}</div>` : ""}
-    <div class="card"><h2>الاختبارات</h2>${examsTableHtml(sid)}</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">الاختبارات</h2>
+      ${st && st.status !== "pending" ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small" data-approve="${sid}">اعتماد اجتياز</button><button class="small primary" data-addexam="${sid}">إضافة اختبار</button></div>` : ""}</div>${examsTableHtml(sid)}</div>
     ${(() => { const h = permitsHtml(sid); return h ? `<div class="card">${h}</div>` : ""; })()}`;
 }
 function examsTableHtml(sid){
   const exams = S.exams.filter(e=>e.studentId===sid).sort((a,b)=>(examDate(b)||0)-(examDate(a)||0));
   return `<table>
-      <thead><tr><th>التاريخ</th><th>النوع</th><th>الأجزاء</th><th>المختبر</th><th>المجموع</th><th>النتيجة</th><th>ملاحظات</th></tr></thead>
+      <thead><tr><th>التاريخ</th><th>النوع</th><th>الأجزاء</th><th>المختبر</th><th>المجموع</th><th>النتيجة</th><th>ملاحظات</th><th></th></tr></thead>
       <tbody>${exams.map(e => `<tr><td>${esc(dateText(e))}</td><td>${esc(TYPES[e.type]||e.type)}${e.isRetest?' (إعادة)':''}</td>
         <td>${esc(juzLabel(e))}</td><td>${esc(e.examinerName)}</td><td>${markHtml(e)}</td>
-        <td>${resPill(e)}</td><td>${esc(e.notes)}</td></tr>`).join("")
-        || `<tr><td colspan="7" class="empty-td">${emptyHtml("لا توجد اختبارات لهذا الطالب")}</td></tr>`}</tbody>
+        <td>${resPill(e)}</td><td>${esc(e.notes)}</td>
+        <td class="actions">${moreMenu(`<button data-xview="${e.id}">عرض التفاصيل</button><button data-xedit="${e.id}">تعديل</button><hr><button class="danger" data-xdel="${e.id}">حذف</button>`)}</td></tr>`).join("")
+        || `<tr><td colspan="8" class="empty-td">${emptyHtml("لا توجد اختبارات لهذا الطالب")}</td></tr>`}</tbody>
     </table>`;
 }
 
@@ -2648,7 +2794,7 @@ function rankingData(){
     const a = aggLogs(logs.filter(l => l.halaqaId === h.id && byId.has(l.studentId)));
     return { h, n, ...a, perStudent: n ? a.newPages / n : 0 };
   }).filter(x => x.n).sort((a,b) => b.attendance - a.attendance || b.perStudent - a.perStudent);
-  const passed = S.exams.filter(e => { const d = examDate(e); return e.passed && d && dayKey(d).slice(0,7) === m; }).sort((a,b) => (b.total||0) - (a.total||0));
+  const passed = realExams(S.exams).filter(e => { const d = examDate(e); return e.passed && d && dayKey(d).slice(0,7) === m; }).sort((a,b) => (b.total||0) - (a.total||0));
   return { m, topNew, topAtt, hal, passed };
 }
 function rankingHtml(d){
@@ -2682,7 +2828,7 @@ $("rkExcel").onclick = () => {
 function statsRange(){
   const from = $("stFrom").value ? new Date($("stFrom").value+"T00:00:00") : null;
   const to = $("stTo").value ? new Date($("stTo").value+"T23:59:59") : null;
-  return S.exams.filter(e => { const d = examDate(e); if (from && (!d||d<from)) return false; if (to && (!d||d>to)) return false; return true; });
+  return realExams(S.exams).filter(e => { const d = examDate(e); if (from && (!d||d<from)) return false; if (to && (!d||d>to)) return false; return true; });
 }
 function groupStats(list, keyFn){
   const m = new Map();
@@ -2776,7 +2922,7 @@ $("stAll").onclick = () => { $("stFrom").value = ""; $("stTo").value = ""; rende
 function monthExams(){
   const m = $("repMonth").value;
   if (!m){ toast("اختر الشهر"); return null; }
-  return { m, list: S.exams.filter(e => { const d = examDate(e); return d && dayKey(d).slice(0,7) === m; })
+  return { m, list: realExams(S.exams).filter(e => { const d = examDate(e); return d && dayKey(d).slice(0,7) === m; })
     .sort((a,b)=>(examDate(a)||0)-(examDate(b)||0)) };
 }
 $("repExcel").onclick = () => {
@@ -3427,6 +3573,13 @@ $("stuPage").addEventListener("click", async ev => {
     await updateDoc(doc(db,"students",x.id), { status:"approved", inactiveReason:"", inactiveAtMs:null }); audit("إعادة تفعيل طالب", x.name, halaqaName(x.halaqaId)); toast("تم التفعيل"); }); return; }
   if (b.dataset.sprint){ const st = S.students.find(x=>x.id===sid) || {}; printDoc(`سجل الطالب: ${st.name||""}`, studentRecordHtml(sid, true)); return; }
   if (b.dataset.addlog){ logEditor(b.dataset.addlog, null); return; }
+  if (b.dataset.addexam){ addExamDialog(b.dataset.addexam); return; }
+  if (b.dataset.xview){ viewExam(b.dataset.xview); return; }
+  if (b.dataset.xedit){ editExam(b.dataset.xedit); return; }
+  if (b.dataset.xdel){ const e = S.exams.find(x=>x.id===b.dataset.xdel); if (!e) return;
+    confirmDlg(`حذف ${e.approval ? "اعتماد الاجتياز" : "الاختبار"} للطالب ${e.studentName}؟ لا يمكن التراجع.`, async () => {
+      await deleteDoc(doc(db,"exams",e.id)); audit(e.approval ? "إلغاء اعتماد اجتياز" : "حذف اختبار", e.studentName, dateText(e), examBrief(e), null); toast("تم الحذف"); }); return; }
+  if (b.dataset.approve){ approveDialog(b.dataset.approve, null); return; }
   if (b.dataset.editlog){ const lg = S.logs.find(x => x.id === b.dataset.editlog); if (lg) logEditor(lg.studentId, lg); return; }
   if (b.dataset.dellog){
     if (!confirm("حذف هذه الجلسة من السجل اليومي؟")) return;
