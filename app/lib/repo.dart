@@ -108,11 +108,12 @@ class Repo {
   }
 
   /// النتيجة: 'ok' أو 'denied' (كلمة سر/رمز خطأ) أو 'offline'
-  Future<String> registerDevice({String? pass, String? sheikhId, String? pin, String? name}) async {
+  /// [background]: لا مهلة — ينتظر حتى يُرفع الطلب متى توفر الاتصال (لا يؤخّر الدخول)
+  Future<String> registerDevice({String? pass, String? sheikhId, String? pin, String? name, bool background = false}) async {
     final u = uid;
     if (u == null) return 'offline';
     try {
-      await db.collection('devices').doc(u).set({
+      final w = db.collection('devices').doc(u).set({
         'role': sheikhId != null ? 'sheikh' : 'examiner',
         if (pass != null) 'pass': pass,
         if (sheikhId != null) 'sheikhId': sheikhId,
@@ -122,7 +123,8 @@ class Repo {
         'atMs': DateTime.now().millisecondsSinceEpoch,
         'lastMs': DateTime.now().millisecondsSinceEpoch,
         'code': deviceCodeOf(u),
-      }, SetOptions(merge: true)).timeout(const Duration(seconds: 15));
+      }, SetOptions(merge: true));
+      await (background ? w : w.timeout(const Duration(seconds: 6)));
       await prefs.setString('deviceUid', u);
       if (pass != null) await prefs.setString('verifiedPass', pass);
       if (sheikhId != null && pin != null) {

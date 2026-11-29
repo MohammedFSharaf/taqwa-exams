@@ -250,35 +250,62 @@ class BioCheck extends StatelessWidget {
 
 const offlineFirstMsg = 'لا يوجد اتصال بالإنترنت — أول دخول على هذا الجوال يحتاج اتصالًا';
 
+/// قرار الدخول قبل أي اتصال بالسيرفر (منطق بحت قابل للفحص)
+enum LoginPath { instant, instantRegister, server, offlineFirst }
+
+LoginPath loginPath({required bool verifiedMatch, required bool legacyMatch, required bool online}) {
+  // جهاز معتمد بنفس البيانات ← فوري (بدون إنترنت أيضًا)
+  if (verifiedMatch) return LoginPath.instant;
+  // مطابق للمحفوظ على الجوال ← فوري، وتسجيل الجهاز بالخلفية دون انتظار
+  if (legacyMatch) return online ? LoginPath.instantRegister : LoginPath.instant;
+  // غير ذلك يحتاج السيرفر (أول دخول على هذا الجوال)
+  return online ? LoginPath.server : LoginPath.offlineFirst;
+}
+
 /// دخول المختبر: يعيد null عند النجاح أو رسالة الخطأ
 Future<String?> examinerLogin(String p) async {
   if (p.isEmpty) return 'كلمة السر غير صحيحة';
-  // جهاز معتمد بنفس كلمة السر ← دخول فوري (يعمل بدون إنترنت)
-  if (Repo.I.deviceOk && p == Repo.I.verifiedPass) {
-    Repo.I.touchDevice();
-    return null;
-  }
-  // بدون إنترنت لا ننتظر السيرفر
-  final r = NetWatcher.I.online ? await Repo.I.registerDevice(pass: p, name: Repo.I.examinerName) : 'offline';
-  if (r == 'ok') return null;
-  // قبل تفعيل الحماية: كلمة السر القديمة المحفوظة على الجهاز
   final legacy = Repo.I.appPassword;
-  if (legacy != null && p == legacy && (r == 'offline' || !Repo.I.secReady)) return null;
-  if (r == 'offline') return (Repo.I.deviceOk || legacy != null) ? 'كلمة السر غير صحيحة' : offlineFirstMsg;
-  return 'كلمة السر غير صحيحة';
+  switch (loginPath(
+      verifiedMatch: Repo.I.deviceOk && p == Repo.I.verifiedPass,
+      legacyMatch: legacy != null && p == legacy,
+      online: NetWatcher.I.online)) {
+    case LoginPath.instant:
+      Repo.I.touchDevice();
+      return null;
+    case LoginPath.instantRegister:
+      Repo.I.registerDevice(pass: p, name: Repo.I.examinerName, background: true);
+      return null;
+    case LoginPath.offlineFirst:
+      return (Repo.I.deviceOk || legacy != null) ? 'كلمة السر غير صحيحة' : offlineFirstMsg;
+    case LoginPath.server:
+      final r = await Repo.I.registerDevice(pass: p, name: Repo.I.examinerName);
+      if (r == 'ok') return null;
+      if (r == 'offline') return (Repo.I.deviceOk || legacy != null) ? 'كلمة السر غير صحيحة' : offlineFirstMsg;
+      return 'كلمة السر غير صحيحة';
+  }
 }
 
 /// دخول الشيخ: يعيد null عند النجاح أو رسالة الخطأ
 Future<String?> sheikhLogin(String sheikhId, String pin, {String? legacyPin, String? name}) async {
   if (pin.isEmpty) return 'رمز الدخول غير صحيح';
-  if (Repo.I.deviceOk && Repo.I.verifiedSheikh == sheikhId && Repo.I.verifiedPin == pin) {
-    Repo.I.touchDevice();
-    return null;
-  }
-  final r = NetWatcher.I.online ? await Repo.I.registerDevice(sheikhId: sheikhId, pin: pin, name: name) : 'offline';
-  if (r == 'ok') return null;
   final hasLegacy = legacyPin != null && legacyPin.isNotEmpty;
-  if (hasLegacy && pin == legacyPin && (r == 'offline' || !Repo.I.secReady)) return null;
-  if (r == 'offline' && !hasLegacy) return 'لا يوجد اتصال بالإنترنت — أول دخول لهذا الحساب على هذا الجوال يحتاج اتصالًا';
-  return 'رمز الدخول غير صحيح';
+  switch (loginPath(
+      verifiedMatch: Repo.I.deviceOk && Repo.I.verifiedSheikh == sheikhId && Repo.I.verifiedPin == pin,
+      legacyMatch: hasLegacy && pin == legacyPin,
+      online: NetWatcher.I.online)) {
+    case LoginPath.instant:
+      Repo.I.touchDevice();
+      return null;
+    case LoginPath.instantRegister:
+      Repo.I.registerDevice(sheikhId: sheikhId, pin: pin, name: name, background: true);
+      return null;
+    case LoginPath.offlineFirst:
+      return hasLegacy ? 'رمز الدخول غير صحيح' : 'لا يوجد اتصال بالإنترنت — أول دخول لهذا الحساب على هذا الجوال يحتاج اتصالًا';
+    case LoginPath.server:
+      final r = await Repo.I.registerDevice(sheikhId: sheikhId, pin: pin, name: name);
+      if (r == 'ok') return null;
+      if (r == 'offline' && !hasLegacy) return 'لا يوجد اتصال بالإنترنت — أول دخول لهذا الحساب على هذا الجوال يحتاج اتصالًا';
+      return 'رمز الدخول غير صحيح';
+  }
 }

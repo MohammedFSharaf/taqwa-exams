@@ -505,8 +505,13 @@ class NetWatcher extends ChangeNotifier {
   Future<void> _check() async {
     var ok = false;
     try {
-      final r = await InternetAddress.lookup('firestore.googleapis.com').timeout(const Duration(seconds: 6));
-      ok = r.isNotEmpty && r.first.rawAddress.isNotEmpty;
+      final r = await InternetAddress.lookup('firestore.googleapis.com').timeout(const Duration(seconds: 5));
+      if (r.isNotEmpty && r.first.rawAddress.isNotEmpty) {
+        // اتصال حقيقي بالسيرفر، لا مجرد شبكة (واي فاي بلا إنترنت يجتاز البحث أحيانًا)
+        final sock = await Socket.connect(r.first, 443, timeout: const Duration(seconds: 4));
+        sock.destroy();
+        ok = true;
+      }
     } catch (_) {
       ok = false;
     }
