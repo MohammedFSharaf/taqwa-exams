@@ -21,7 +21,13 @@ class UiPrefs extends ChangeNotifier {
         'system' => ThemeMode.system,
         _ => ThemeMode.light,
       };
-  bool get haptics => Repo.I.prefs.getBool('ui_haptic') ?? true;
+  bool get haptics {
+    try {
+      return Repo.I.prefs.getBool('ui_haptic') ?? true;
+    } catch (_) {
+      return false; // قبل تهيئة التطبيق (الفحوص التلقائية)
+    }
+  }
 
   Future<void> setScale(double v) async {
     await Repo.I.prefs.setDouble('ui_scale', v);
