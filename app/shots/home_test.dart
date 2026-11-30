@@ -65,7 +65,7 @@ void main() {
     await t.tap(find.textContaining('تم ').first);
     await t.pumpAndSettle();
     await snap(t, k, 'h2_done');
-    await t.tap(find.byIcon(Icons.tune_rounded));
+    await t.tap(find.byKey(const Key('homeMenu')));
     await t.pumpAndSettle();
     await snap(t, k, 'h3_menu');
   });

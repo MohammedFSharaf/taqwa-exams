@@ -644,6 +644,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
             color: context.surface,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: context.line)),
             child: InkWell(
+              key: const Key('homeMenu'),
               borderRadius: BorderRadius.circular(14),
               onTap: _menu,
               child: SizedBox(width: 46, height: 46, child: Icon(Icons.tune_rounded, color: context.ink)),
@@ -1289,11 +1290,13 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 132),
-            child: FittedBox(fit: BoxFit.scaleDown, child: action),
-          ),
+          if (action is! SizedBox) ...[
+            const SizedBox(width: 10),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 132),
+              child: FittedBox(fit: BoxFit.scaleDown, child: action),
+            ),
+          ],
         ],
       ),
       ),

@@ -83,7 +83,7 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('✓ اختبر'), findsNWidgets(3));
     // القائمة ⋯ فيها تسجيل الباقين غائبين
-    await t.tap(find.byIcon(Icons.tune_rounded));
+    await t.tap(find.byKey(const Key('homeMenu')));
     await t.pumpAndSettle();
     expect(find.textContaining('تسجيل الباقين غائبين'), findsOneWidget);
   });
