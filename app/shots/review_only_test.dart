@@ -74,10 +74,10 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
       await t.pump(const Duration(milliseconds: 400));
       // ignore: avoid_print
-      print('PROMPT=${find.textContaining('هل سمّع مراجعة فقط').evaluate().length}');
+      print('PROMPT=${find.textContaining('مراجعة فقط اليوم؟').evaluate().length}');
       await shot(t, key, '2_prompt');
     }
-    await t.tap(find.textContaining('مراجعة فقط').first);
+    await t.tap(find.text('نعم').first);
     await t.pumpAndSettle(const Duration(seconds: 9));
     expect(t.takeException(), isNull);
     await shot(t, key, '3_review_only');

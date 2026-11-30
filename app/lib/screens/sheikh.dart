@@ -1557,20 +1557,45 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
     });
   }
 
-  /// أضاف مراجعة من الجزء نفسه والحفظ الجديد ما زال مختارًا ← اسأل مرة: مراجعة فقط؟
+  /// أضاف مراجعة من الجزء نفسه والحفظ الجديد ما زال مختارًا ← اقتراح مرة واحدة: مراجعة فقط؟
   bool _askedReviewOnly = false;
+  bool _reviewOnlyHint = false;
   void _offerReviewOnly(List<Map<String, dynamic>> revs) {
     if (_askedReviewOnly || !_modeSwitchable || !_hasNew) return;
     final j = _juz;
     final same = revs.any((r) => r['fromG'] is num && juzOfG(_dir, (r['fromG'] as num).toInt()) == j);
     if (!same) return;
     _askedReviewOnly = true;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      duration: const Duration(seconds: 8),
-      content: const Text('أضفت مراجعة من الجزء نفسه — هل سمّع مراجعة فقط اليوم؟'),
-      action: SnackBarAction(label: 'مراجعة فقط', onPressed: () => _setReviewOnly(true)),
-    ));
+    _reviewOnlyHint = true;
   }
+
+  Widget _reviewOnlyHintBox() => Container(
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
+        decoration: BoxDecoration(color: context.goldBg, borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          Icon(Icons.lightbulb_outline_rounded, size: 20, color: context.goldFg),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('راجع من نفس الجزء — مراجعة فقط اليوم؟',
+                style: TextStyle(color: context.goldFg, fontWeight: FontWeight.w700, fontSize: 14, height: 1.4)),
+          ),
+          TextButton(
+            onPressed: () {
+              haptic();
+              _reviewOnlyHint = false;
+              _setReviewOnly(true);
+            },
+            child: Text('نعم', style: TextStyle(color: context.goldFg, fontWeight: FontWeight.w800, fontSize: 15)),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: 'إخفاء',
+            onPressed: () => setState(() => _reviewOnlyHint = false),
+            icon: Icon(Icons.close_rounded, size: 18, color: context.goldFg),
+          ),
+        ]),
+      );
 
   int? get _nextIndex {
     final i = widget.order.indexWhere((x) => x.id == widget.student.id);
@@ -2066,18 +2091,6 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
     final rows = <Widget>[];
     Widget label(String t) =>
         Text(t, style: TextStyle(color: context.sub, fontSize: 13, fontWeight: FontWeight.w700));
-    // يوم الحفظ: حفظ + مراجعة / مراجعة فقط
-    if (_modeSwitchable) {
-      rows.add(PillChoice(
-        items: [_hasNew ? '✓ حفظ + مراجعة' : 'حفظ + مراجعة', !_hasNew ? '✓ مراجعة فقط' : 'مراجعة فقط'],
-        selected: _hasNew ? 0 : 1,
-        onChanged: (i) {
-          haptic();
-          _setReviewOnly(i == 1);
-        },
-      ));
-      rows.add(const SizedBox(height: 14));
-    }
     // الحفظ الجديد
     Widget newBody;
     Widget? newAction;
@@ -2096,7 +2109,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
         newBody = Text(_modeSwitchable ? 'مراجعة فقط اليوم — الحفظ الجديد يبقى للجلسة القادمة' : 'لم يسمّع حفظًا جديدًا',
             style: TextStyle(color: context.sub, fontSize: 15, height: 1.5));
       }
-      newAction = _link('تغيير', _newMemSheet);
+      newAction = (_modeSwitchable && !_hasNew) ? null : _link('تغيير', _newMemSheet);
     } else {
       newBody = Text(
         _st.mode == 'review_exam'
@@ -2107,12 +2120,33 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
         style: TextStyle(color: context.sub, fontSize: 14.5),
       );
     }
+    final sw = _modeSwitchable;
     rows.add(Row(children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          label('الحفظ الجديد'),
+          Row(children: [
+            Expanded(child: label('الحفظ الجديد')),
+            if (sw)
+              SizedBox(
+                height: 30,
+                child: FittedBox(
+                  child: Switch(
+                    value: _hasNew,
+                    onChanged: (v) {
+                      haptic();
+                      _reviewOnlyHint = false;
+                      _setReviewOnly(!v);
+                    },
+                  ),
+                ),
+              ),
+          ]),
           const SizedBox(height: 4),
-          newBody,
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: sw && !_hasNew ? .75 : 1,
+            child: newBody,
+          ),
         ]),
       ),
       if (newAction != null) newAction,
@@ -2153,6 +2187,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
         ]),
       ));
     }
+    if (_reviewOnlyHint && _hasNew && _modeSwitchable) rows.add(_reviewOnlyHintBox());
     // اقتراحات بضغطة
     final quick = [
       if (sugg != null && !added(sugg)) MapEntry('المطلوبة: ${sugg['label']}', [sugg]),
