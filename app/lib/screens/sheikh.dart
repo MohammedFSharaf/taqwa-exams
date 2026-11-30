@@ -620,7 +620,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     final revs = ((l['reviews'] as List?) ?? []).whereType<Map>().toList();
     if (revs.isNotEmpty) {
       final labels = revs.map((r) => (r['label'] ?? '').toString()).join('، ');
-      lines.add('راجع: $labels (${fmtPages(((l['reviewPages'] ?? 0) as num).toDouble())} ص)');
+      lines.add('${l['reviewOnly'] == true ? 'مراجعة فقط' : 'راجع'}: $labels (${fmtPages(((l['reviewPages'] ?? 0) as num).toDouble())} ص)');
     }
     return lines.isEmpty ? 'سمّع' : lines.join('\n');
   }
@@ -1534,12 +1534,42 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
       },
     );
     if (r == null) return;
+    _offerReviewOnly(r);
     setState(() {
       for (final x in r) {
         if (!added(x)) _reviews.add(x);
       }
       _ensureNewAfterSurahReview();
     });
+  }
+
+  /// يوم حفظ: هل يمكن اختيار «مراجعة فقط»؟
+  bool get _modeSwitchable => _att == 'recited' && _st.mode == 'memorize' && _from != null;
+
+  void _setReviewOnly(bool on) {
+    setState(() {
+      if (on) {
+        _hasNew = false;
+      } else {
+        _hasNew = true;
+        _to ??= _toForPages(widget.minNew);
+      }
+    });
+  }
+
+  /// أضاف مراجعة من الجزء نفسه والحفظ الجديد ما زال مختارًا ← اسأل مرة: مراجعة فقط؟
+  bool _askedReviewOnly = false;
+  void _offerReviewOnly(List<Map<String, dynamic>> revs) {
+    if (_askedReviewOnly || !_modeSwitchable || !_hasNew) return;
+    final j = _juz;
+    final same = revs.any((r) => r['fromG'] is num && juzOfG(_dir, (r['fromG'] as num).toInt()) == j);
+    if (!same) return;
+    _askedReviewOnly = true;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      duration: const Duration(seconds: 8),
+      content: const Text('أضفت مراجعة من الجزء نفسه — هل سمّع مراجعة فقط اليوم؟'),
+      action: SnackBarAction(label: 'مراجعة فقط', onPressed: () => _setReviewOnly(true)),
+    ));
   }
 
   int? get _nextIndex {
@@ -1574,6 +1604,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
             }
           : null,
       'reviews': recited ? _reviews : <Map<String, dynamic>>[],
+      'reviewOnly': recited && !withNew && _st.mode == 'memorize' && _reviews.isNotEmpty,
       'newPages': np,
       'reviewPages': recited ? _reviewPages : 0,
       'notes': _notes.text.trim(),
@@ -2035,6 +2066,18 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
     final rows = <Widget>[];
     Widget label(String t) =>
         Text(t, style: TextStyle(color: context.sub, fontSize: 13, fontWeight: FontWeight.w700));
+    // يوم الحفظ: حفظ + مراجعة / مراجعة فقط
+    if (_modeSwitchable) {
+      rows.add(PillChoice(
+        items: [_hasNew ? '✓ حفظ + مراجعة' : 'حفظ + مراجعة', !_hasNew ? '✓ مراجعة فقط' : 'مراجعة فقط'],
+        selected: _hasNew ? 0 : 1,
+        onChanged: (i) {
+          haptic();
+          _setReviewOnly(i == 1);
+        },
+      ));
+      rows.add(const SizedBox(height: 14));
+    }
     // الحفظ الجديد
     Widget newBody;
     Widget? newAction;
@@ -2050,7 +2093,8 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
           _tagPages(pages, warn: pages < widget.minNew - 1e-9),
         ]);
       } else {
-        newBody = Text('لم يسمّع حفظًا جديدًا', style: TextStyle(color: context.sub, fontSize: 15));
+        newBody = Text(_modeSwitchable ? 'مراجعة فقط اليوم — الحفظ الجديد يبقى للجلسة القادمة' : 'لم يسمّع حفظًا جديدًا',
+            style: TextStyle(color: context.sub, fontSize: 15, height: 1.5));
       }
       newAction = _link('تغيير', _newMemSheet);
     } else {
@@ -2129,6 +2173,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onPressed: () {
                 haptic();
+                _offerReviewOnly(q.value);
                 setState(() {
                   for (final r in q.value) {
                     if (!added(r)) _reviews.add(r);
@@ -2198,7 +2243,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
     final summary = recited
         ? [
             if (_hasNew && _canNew && _from != null && _to != null) 'سمّع ${fmtPages(_newPages)} ص',
-            'راجع ${fmtPages(_reviewPages)} ص',
+            if (_modeSwitchable && !_hasNew) 'مراجعة فقط ${fmtPages(_reviewPages)} ص' else 'راجع ${fmtPages(_reviewPages)} ص',
           ].join(' · ')
         : SheikhHomeScreenStateText.of(_att);
     final warns = _warnings;
