@@ -1290,7 +1290,10 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          action,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 132),
+            child: FittedBox(fit: BoxFit.scaleDown, child: action),
+          ),
         ],
       ),
       ),
