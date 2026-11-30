@@ -70,7 +70,11 @@ void main() {
     final chip = find.textContaining('آخر ما حفظه');
     if (chip.evaluate().isNotEmpty) {
       await t.tap(chip.first);
-      await t.pump(const Duration(milliseconds: 600));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 300));
+      await t.pump(const Duration(milliseconds: 400));
+      // ignore: avoid_print
+      print('PROMPT=${find.textContaining('هل سمّع مراجعة فقط').evaluate().length}');
       await shot(t, key, '2_prompt');
     }
     await t.tap(find.textContaining('مراجعة فقط').first);
