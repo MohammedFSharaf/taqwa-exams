@@ -634,7 +634,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
               key: const Key('homeMenu'),
               borderRadius: BorderRadius.circular(14),
               onTap: _menu,
-              child: SizedBox(width: 46, height: 46, child: Icon(Symbols.tune_rounded, color: context.ink)),
+              child: SizedBox(width: 46, height: 46, child: Icon(Symbols.more_horiz_rounded, color: context.ink, weight: 600)),
             ),
           ),
         ]),
