@@ -964,7 +964,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
       final st = _statusOf(s);
       return st.mode == 'review_exam' && _readiness(s, _logsOf(s.id)).ok;
     }).length;
-    final canRun = !_locked && todoAll.isNotEmpty;
+    final canRun = !_locked && !holiday && todoAll.isNotEmpty;
     return Scaffold(
       appBar: AppBar(
         title: const BrandTitle('السجل اليومي'),
@@ -1087,7 +1087,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                         padding: const EdgeInsets.all(20),
                         child: Text('لا يوجد طالب بهذا الاسم', textAlign: TextAlign.center, style: TextStyle(color: _sub2)),
                       ),
-                    if (shown.isNotEmpty && !searching)
+                    if (shown.isNotEmpty && !searching && !(holiday && tab == 0))
                       Padding(
                         padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
                         child: Text(
