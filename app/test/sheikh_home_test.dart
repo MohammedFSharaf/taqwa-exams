@@ -74,8 +74,17 @@ void main() {
   testWidgets('يوم تحفيظ: كل الحالات بدون تعطل، ومن اختبر فقط في قسمه', (t) async {
     await open(t, SheikhTestData(students: students, logs: logs, exams: exams, settings: {'sessionDays': allDays}));
     expect(t.takeException(), isNull);
-    expect(find.textContaining('اختبروا اليوم (3)'), findsOneWidget); // s3، s6، s8 (الاعتماد والقديم لا)
+    // الباقي: s4، s5 (اعتماد لا يُعدّ حضورًا)، s9، s10
+    expect(find.textContaining('الباقي 4'), findsOneWidget);
+    expect(find.text('تسجيل متتالي'), findsOneWidget);
+    // «تم»: سمّع/غائب/اختبر وسمّع + من اختبر فقط (s3، s6، s8)
+    await t.tap(find.textContaining('تم 6'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
     expect(find.text('✓ اختبر'), findsNWidgets(3));
+    // القائمة ⋯ فيها تسجيل الباقين غائبين
+    await t.tap(find.byIcon(Icons.tune_rounded));
+    await t.pumpAndSettle();
     expect(find.textContaining('تسجيل الباقين غائبين'), findsOneWidget);
   });
   testWidgets('يوم ليس يوم تحفيظ (مقفل)', (t) async {
