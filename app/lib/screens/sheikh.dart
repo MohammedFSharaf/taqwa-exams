@@ -1574,7 +1574,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
         padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
         decoration: BoxDecoration(color: context.goldBg, borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
-          Icon(Icons.lightbulb_outline_rounded, size: 20, color: context.goldFg),
+          Icon(Icons.info_outline_rounded, size: 20, color: context.goldFg),
           const SizedBox(width: 8),
           Expanded(
             child: Text('راجع من نفس الجزء — مراجعة فقط اليوم؟',
