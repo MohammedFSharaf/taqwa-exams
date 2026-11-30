@@ -618,10 +618,10 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${dayName(now)} · ${now.day} ${months[now.month - 1]}',
-                  style: TextStyle(color: context.accent, fontSize: 14, fontWeight: FontWeight.w700, height: 1.4)),
               Text(_halaqaName.isEmpty ? 'الحلقة' : _halaqaName,
                   style: TextStyle(color: context.ink, fontSize: 22, fontWeight: FontWeight.w800, height: 1.35)),
+              Text('${dayName(now)} · ${now.day} ${months[now.month - 1]}',
+                  style: TextStyle(color: context.accent, fontSize: 14, fontWeight: FontWeight.w700, height: 1.4)),
               if (nameList.isNotEmpty)
                 Text('${nameList.length == 1 ? 'الشيخ' : 'المشايخ'}: ${nameList.join('، ')}',
                     style: TextStyle(color: _sub2, fontSize: 13, height: 1.4)),
