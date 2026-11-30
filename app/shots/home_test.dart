@@ -74,7 +74,7 @@ void main() {
     await snap(t, k, 'h4_holiday');
   });
   testWidgets('locked', (t) async {
-    final k = await open(t, days: const []);
+    final k = await open(t, days: [0, 1, 2, 3, 4, 5, 6].where((d) => d != jsDay(DateTime.now())).toList());
     await snap(t, k, 'h5_locked');
   });
 }

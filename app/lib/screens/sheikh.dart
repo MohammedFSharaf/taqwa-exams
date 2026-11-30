@@ -218,7 +218,6 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
   Map<String, dynamic> _settings = {};
   String _halaqaName = '';
   bool _loaded = false;
-  bool _showDone = true;
   int? _tab; // 0 الباقي، 1 تم (null = تلقائي)
   bool _searchOn = false;
   late bool _showLast;
@@ -544,7 +543,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
             Container(
               width: 50,
               height: 50,
-              decoration: BoxDecoration(color: context.surface.withValues(alpha: .6), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: context.surface.withOpacity(.6), borderRadius: BorderRadius.circular(16)),
               child: Icon(Icons.block_rounded, color: context.goldFg),
             ),
             const SizedBox(width: 12),
@@ -564,7 +563,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(46),
                 foregroundColor: context.goldFg,
-                side: BorderSide(color: context.goldFg.withValues(alpha: .5)),
+                side: BorderSide(color: context.goldFg.withOpacity(.5)),
               ),
               child: const Text('إلغاء الإجازة', style: TextStyle(fontWeight: FontWeight.w800)),
             ),
@@ -947,7 +946,6 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     final done = students.where((s) => _todayLog(s.id) != null).toList();
     final doneAll = all.where((s) => _todayLog(s.id) != null || tested(s)).toList();
     final todoAll = all.where((s) => _todayLog(s.id) == null && !tested(s)).toList();
-    final absentCandidates = todoAll;
     final absent = doneAll.where((s) {
       final l = _todayLog(s.id);
       return l != null && (l['status'] == 'absent' || l['status'] == 'excused');
@@ -1221,7 +1219,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
         child: const Text('تسجيل'),
       );
     }
-    final Color numBg = l == null && exToday == null ? context.soft : avatar.withValues(alpha: context.dark ? .28 : .14);
+    final Color numBg = l == null && exToday == null ? context.soft : avatar.withOpacity(context.dark ? .28 : .14);
     final Color numFg = l == null && exToday == null ? context.accent : avatar;
     return InkWell(
       onTap: () {
