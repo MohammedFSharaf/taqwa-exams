@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/material.dart';
 
 import '../repo.dart';
@@ -118,7 +119,7 @@ class _PickStudentScreenState extends State<PickStudentScreen> {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
             children: [
               TextField(
-                decoration: const InputDecoration(hintText: 'ابحث باسم الطالب…', prefixIcon: Icon(Icons.search)),
+                decoration: const InputDecoration(hintText: 'ابحث باسم الطالب…', prefixIcon: Icon(Symbols.search_rounded)),
                 onChanged: (v) => setState(() => _q = v.trim()),
               ),
               const SizedBox(height: 10),
@@ -187,7 +188,7 @@ class _PickStudentScreenState extends State<PickStudentScreen> {
                 const SizedBox(height: 10),
                 TextButton.icon(
                   onPressed: () => _addNew(hs),
-                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  icon: const Icon(Symbols.person_add_rounded),
                   label: const Text('طالب جديد غير موجود بالقائمة'),
                 ),
               ],

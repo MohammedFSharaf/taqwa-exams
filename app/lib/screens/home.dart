@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -109,20 +110,20 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _navRow(String t, IconData ic, VoidCallback f, {String? trailing}) => InkWell(
+  Widget _navRow(String t, IconData ic, VoidCallback f, {String? trailing, Tone tone = Tone.blue}) => InkWell(
         onTap: () {
           haptic();
           f();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(children: [
-            Icon(ic, color: context.accent, size: 22),
+            IconTile(ic, tone: tone, size: 40),
             const SizedBox(width: 12),
             Expanded(child: Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.ink))),
             if (trailing != null) Text(trailing, style: TextStyle(color: context.sub, fontSize: 13)),
             const SizedBox(width: 6),
-            Icon(Icons.chevron_left_rounded, color: context.sub),
+            Icon(Symbols.chevron_left_rounded, color: context.sub),
           ]),
         ),
       );
@@ -211,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 18),
                   GoldButton(
                     text: 'اختبار جديد',
-                    icon: Icons.add_rounded,
+                    icon: Symbols.add_rounded,
                     height: 62,
                     onPressed: () => _go(const PickStudentScreen()),
                   ),
@@ -219,13 +220,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   Panel(
                     padding: EdgeInsets.zero,
                     child: Column(children: [
-                      _navRow('جاهزون للاختبار', Icons.verified_rounded, () => _go(const ReadyScreen())),
+                      _navRow('جاهزون للاختبار', Symbols.verified_rounded, tone: Tone.green, () => _go(const ReadyScreen())),
                       Divider(height: 1, color: context.line),
-                      _navRow('الاختبارات', Icons.list_alt_rounded, () => _go(const MyExamsScreen())),
+                      _navRow('الاختبارات', Symbols.checklist_rounded, () => _go(const MyExamsScreen())),
                       Divider(height: 1, color: context.line),
-                      _navRow('نظام الاختبارات ومسار الحفظ', Icons.route_rounded, () => _go(const GuideScreen())),
+                      _navRow('نظام الاختبارات ومسار الحفظ', Symbols.route_rounded, tone: Tone.purple, () => _go(const GuideScreen())),
                       Divider(height: 1, color: context.line),
-                      _navRow('اسم المختبر', Icons.person_rounded, () async {
+                      _navRow('اسم المختبر', Symbols.person_rounded, tone: Tone.navy, () async {
                         await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ExaminerScreen()));
                         if (mounted) setState(() {});
                       }, trailing: Repo.I.examinerName ?? ''),

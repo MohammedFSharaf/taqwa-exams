@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/material.dart';
 
 import 'ui.dart';
@@ -56,13 +57,13 @@ class _ExaminerScreenState extends State<ExaminerScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                         child: Text(n, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.ink))),
-                    if (n == current) Icon(Icons.check_circle_rounded, color: context.okFg),
+                    if (n == current) Icon(Symbols.check_circle_rounded, color: context.okFg),
                   ]),
                 ),
               SectionLabel('أو اكتب اسمك', color: context.ink),
               TextField(
                 controller: _name,
-                decoration: const InputDecoration(labelText: 'اسم المختبر', prefixIcon: Icon(Icons.edit_rounded)),
+                decoration: const InputDecoration(labelText: 'اسم المختبر', prefixIcon: Icon(Symbols.edit_rounded)),
                 onSubmitted: _choose,
               ),
               const SizedBox(height: 14),

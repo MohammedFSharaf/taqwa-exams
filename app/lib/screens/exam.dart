@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -262,7 +263,7 @@ class _ExamScreenState extends State<ExamScreen> {
                       haptic();
                       _undo();
                     },
-              icon: const Icon(Icons.undo_rounded),
+              icon: const Icon(Symbols.undo_rounded),
               label: const Text('تراجع عن آخر ضغطة'),
             ),
           ],
@@ -271,7 +272,7 @@ class _ExamScreenState extends State<ExamScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
             child: last
-                ? GoldButton(text: 'إنهاء الأسئلة', icon: Icons.check_rounded, height: 58, onPressed: _next)
+                ? GoldButton(text: 'إنهاء الأسئلة', icon: Symbols.check_rounded, height: 58, onPressed: _next)
                 : NavyButton(text: 'السؤال التالي ←', height: 58, onPressed: _next),
           ),
         ),

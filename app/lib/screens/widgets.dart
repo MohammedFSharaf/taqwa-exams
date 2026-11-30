@@ -298,3 +298,39 @@ class DedicationLine extends StatelessWidget {
     );
   }
 }
+
+/// ألوان مربعات الأيقونات (كل نوع بلونه)
+enum Tone { blue, green, gold, red, purple, navy, grey }
+
+/// أيقونة ممتلئة بيضاء داخل مربع مدوّر بتدرّج لوني وظل خفيف
+class IconTile extends StatelessWidget {
+  final IconData icon;
+  final Tone tone;
+  final double size;
+  const IconTile(this.icon, {super.key, this.tone = Tone.blue, this.size = 44});
+
+  static (Color, Color) colors(Tone t) => switch (t) {
+        Tone.blue => (const Color(0xFF1C9FDF), const Color(0xFF0A6FA6)),
+        Tone.green => (const Color(0xFF2FAE66), const Color(0xFF17733F)),
+        Tone.gold => (const Color(0xFFF0C243), const Color(0xFFC98E0B)),
+        Tone.red => (const Color(0xFFE25544), const Color(0xFFA8281B)),
+        Tone.purple => (const Color(0xFF8170F0), const Color(0xFF4F3FC4)),
+        Tone.navy => (const Color(0xFF2B6A99), const Color(0xFF0B3F63)),
+        Tone.grey => (const Color(0xFF94A4B0), const Color(0xFF5E6F7B)),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final (a, b) = colors(tone);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [a, b]),
+        borderRadius: BorderRadius.circular(size * .32),
+        boxShadow: [BoxShadow(color: a.withOpacity(.32), blurRadius: size * .28, offset: Offset(0, size * .1))],
+      ),
+      child: Icon(icon, color: Colors.white, size: size * .56, fill: 1),
+    );
+  }
+}

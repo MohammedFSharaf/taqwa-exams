@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -99,7 +100,7 @@ class _FinishScreenState extends State<FinishScreen> {
         ]),
         const SizedBox(height: 10),
         Row(children: [
-          btn(Icons.add_rounded, true),
+          btn(Symbols.add_rounded, true),
           Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
@@ -109,7 +110,7 @@ class _FinishScreenState extends State<FinishScreen> {
                   style: TextStyle(fontSize: 44, fontWeight: FontWeight.w800, color: context.ink)),
             ),
           ),
-          btn(Icons.remove_rounded, false),
+          btn(Symbols.remove_rounded, false),
         ]),
       ]),
     );
@@ -420,7 +421,7 @@ class _ResultScreenState extends State<ResultScreen> {
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                 onPressed: _share,
-                icon: const Icon(Icons.send_rounded),
+                icon: const Icon(Symbols.send_rounded),
                 label: const Text('إرسال لولي الأمر', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
               ),
               const SizedBox(height: 10),

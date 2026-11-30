@@ -17,6 +17,16 @@ Future<void> loadFonts() async {
     l.addFont(rootBundle.load('assets/fonts/Cairo_$w.ttf'));
   }
   await l.load();
+  for (final path in ['packages/material_symbols_icons/lib/fonts/MaterialSymbolsRounded.ttf', 'packages/material_symbols_icons/fonts/MaterialSymbolsRounded.ttf']) {
+    try {
+      final d = await rootBundle.load(path);
+      final ms = FontLoader('packages/material_symbols_icons/MaterialSymbolsRounded')..addFont(Future.value(d));
+      await ms.load();
+      // ignore: avoid_print
+      print('MSFONT ok $path');
+      break;
+    } catch (_) {}
+  }
 }
 
 Future<void> shot(WidgetTester t, GlobalKey key, String name) async {

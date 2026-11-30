@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/material.dart';
 
 import '../bio.dart';
@@ -112,7 +113,7 @@ class _GateScreenState extends State<GateScreen> {
     } else if (_noNet) {
       body = Column(
         children: [
-          const Icon(Icons.wifi_off, size: 48, color: Colors.grey),
+          const Icon(Symbols.wifi_off_rounded, size: 48, color: Colors.grey),
           const SizedBox(height: 12),
           const Text(
             'أول تشغيل للتطبيق يحتاج اتصالًا بالإنترنت لتحميل القوائم.\nبعدها يعمل التطبيق بدون إنترنت.',
@@ -120,7 +121,7 @@ class _GateScreenState extends State<GateScreen> {
             style: TextStyle(fontSize: 16, height: 1.7),
           ),
           const SizedBox(height: 20),
-          BigButton(icon: Icons.refresh, text: 'إعادة المحاولة', onPressed: _start),
+          BigButton(icon: Symbols.refresh_rounded, text: 'إعادة المحاولة', onPressed: _start),
         ],
       );
     } else {
@@ -146,7 +147,7 @@ class _GateScreenState extends State<GateScreen> {
               controller: _pass,
               obscureText: true,
               textAlign: TextAlign.center,
-              decoration: const InputDecoration(labelText: 'كلمة السر', prefixIcon: Icon(Icons.lock_outline)),
+              decoration: const InputDecoration(labelText: 'كلمة السر', prefixIcon: Icon(Symbols.lock_rounded)),
               onSubmitted: (_) => _check(),
             ),
             if (_bioAvail && Bio.examinerPass == null) BioCheck(value: _bioWant, onChanged: (v) => setState(() => _bioWant = v)),
@@ -158,7 +159,7 @@ class _GateScreenState extends State<GateScreen> {
             const SizedBox(height: 18),
             _busy
                 ? const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()))
-                : BigButton(icon: Icons.login, text: 'دخول', onPressed: _check, gold: true),
+                : BigButton(icon: Symbols.login_rounded, text: 'دخول', onPressed: _check, gold: true),
           ],
         ],
       );
@@ -212,7 +213,7 @@ class BioPad extends StatelessWidget {
               haptic();
               onTap();
             },
-            child: SizedBox(width: 118, height: 118, child: Icon(Icons.fingerprint, size: 70, color: context.ink)),
+            child: SizedBox(width: 118, height: 118, child: Icon(Symbols.fingerprint_rounded, size: 70, color: context.ink)),
           ),
         ),
         const SizedBox(height: 14),

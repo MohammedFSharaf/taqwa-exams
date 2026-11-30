@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -259,7 +260,7 @@ class _NewExamScreenState extends State<NewExamScreen> {
       bg = context.badBg;
       fg = context.badFg;
     }
-    return _note(head + details, bg, fg, Icons.replay_rounded);
+    return _note(head + details, bg, fg, Symbols.history_rounded);
   }
 
   Widget _note(String text, Color bg, Color fg, IconData icon) => Container(
@@ -277,15 +278,15 @@ class _NewExamScreenState extends State<NewExamScreen> {
     final s = _suggested;
     final r = _logReady;
     if (s == null || r == null) return null;
-    if (r.ok) return _note('جاهز: ${r.message(s)}', context.okBg, context.okFg, Icons.check_circle_rounded);
+    if (r.ok) return _note('جاهز: ${r.message(s)}', context.okBg, context.okFg, Symbols.check_circle_rounded);
     if (_permitted) {
-      return _note('${r.message(s)}\nمسموح بتصريح من الإدارة', context.okBg, context.okFg, Icons.verified_rounded);
+      return _note('${r.message(s)}\nمسموح بتصريح من الإدارة', context.okBg, context.okFg, Symbols.verified_rounded);
     }
     if (!_enforce) {
       return _note('${r.message(s)}\n(تنبيه فقط — الشرط غير مفعّل حاليًا)', context.goldBg, context.goldFg,
-          Icons.info_outline_rounded);
+          Symbols.info_rounded);
     }
-    return _note(r.message(s), context.badBg, context.badFg, Icons.block_rounded);
+    return _note(r.message(s), context.badBg, context.badFg, Symbols.block_rounded);
   }
 
   Widget _info(String a, String b) => Padding(
@@ -307,7 +308,7 @@ class _NewExamScreenState extends State<NewExamScreen> {
       return Scaffold(
         appBar: appBar,
         body: EmptyState(
-          icon: Icons.person_search_rounded,
+          icon: Symbols.person_search_rounded,
           title: 'اختر الطالب',
           action: NavyButton(text: 'بحث عن طالب', onPressed: _quickSearch),
         ),
@@ -364,7 +365,7 @@ class _NewExamScreenState extends State<NewExamScreen> {
           ),
           if (_pathKnown && _suggested == null)
             _note('الطالب حافظ للقرآن الكريم — أتمّ خطة المركز. أي اختبار الآن يكون مراجعة بإذن من الإدارة.', context.soft,
-                context.accent, Icons.workspace_premium_rounded),
+                context.accent, Symbols.workspace_premium_rounded),
           if (_pathKnown && _options.length > 1) ...[
             const SectionLabel('اختر الاختبار'),
             for (final o in _options)
@@ -377,7 +378,7 @@ class _NewExamScreenState extends State<NewExamScreen> {
                   _startJuz = o.start;
                 }),
                 child: Row(children: [
-                  Icon(o.key == sel?.key ? Icons.radio_button_checked : Icons.radio_button_off,
+                  Icon(o.key == sel?.key ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
                       color: o.key == sel?.key ? context.accent : context.sub),
                   const SizedBox(width: 10),
                   Expanded(
@@ -395,7 +396,7 @@ class _NewExamScreenState extends State<NewExamScreen> {
           ],
           if (_pathKnown && _options.isEmpty)
             _note('لا يوجد اختبار متاح لهذا الطالب الآن: أتمّ خطة المركز، واختبار المراجعة يحتاج إذنًا من الإدارة.',
-                context.badBg, context.badFg, Icons.block_rounded),
+                context.badBg, context.badFg, Symbols.block_rounded),
           if (logBox != null) logBox,
           if (_prev != null) _prevBox(),
           CheckboxListTile(
@@ -522,12 +523,12 @@ class _StudentPickerState extends State<StudentPicker> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: TextField(
-                decoration: const InputDecoration(labelText: 'بحث عن طالب', prefixIcon: Icon(Icons.search)),
+                decoration: const InputDecoration(labelText: 'بحث عن طالب', prefixIcon: Icon(Symbols.search_rounded)),
                 onChanged: (v) => setState(() => _q = v.trim()),
               ),
             ),
             ListTile(
-              leading: Icon(Icons.person_add_alt_1_rounded, color: context.accent),
+              leading: Icon(Symbols.person_add_rounded, color: context.accent),
               title: Text('إضافة طالب جديد (غير موجود بالقائمة)',
                   style: TextStyle(color: context.accent, fontWeight: FontWeight.bold)),
               onTap: _addNew,
@@ -539,7 +540,7 @@ class _StudentPickerState extends State<StudentPicker> {
                 builder: (context, snap) {
                   final list = (snap.data ?? []).where((s) => _q.isEmpty || s.name.contains(_q)).toList();
                   if (list.isEmpty) {
-                    return const EmptyState(icon: Icons.groups_rounded, title: 'لا يوجد طلاب');
+                    return const EmptyState(icon: Symbols.groups_rounded, title: 'لا يوجد طلاب');
                   }
                   return ListView.builder(
                     itemCount: list.length,
@@ -590,7 +591,7 @@ class _GlobalStudentPickerState extends State<GlobalStudentPicker> {
               padding: const EdgeInsets.all(16),
               child: TextField(
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'اكتب اسم الطالب', prefixIcon: Icon(Icons.search)),
+                decoration: const InputDecoration(labelText: 'اكتب اسم الطالب', prefixIcon: Icon(Symbols.search_rounded)),
                 onChanged: (v) => setState(() => _q = v.trim()),
               ),
             ),
@@ -604,7 +605,7 @@ class _GlobalStudentPickerState extends State<GlobalStudentPicker> {
                     builder: (context, snap) {
                       if (_q.isEmpty) {
                         return const SingleChildScrollView(
-                            child: EmptyState(icon: Icons.person_search_rounded, title: 'اكتب جزءًا من اسم الطالب'));
+                            child: EmptyState(icon: Symbols.person_search_rounded, title: 'اكتب جزءًا من اسم الطالب'));
                       }
                       final list = (snap.data ?? []).where((s) => s.name.contains(_q)).toList();
                       if (list.isEmpty) {

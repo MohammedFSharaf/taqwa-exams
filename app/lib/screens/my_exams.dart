@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -122,7 +123,7 @@ class _ExamListState extends State<ExamList> {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
             child: TextField(
-              decoration: const InputDecoration(hintText: 'بحث باسم الطالب أو المختبر', prefixIcon: Icon(Icons.search)),
+              decoration: const InputDecoration(hintText: 'بحث باسم الطالب أو المختبر', prefixIcon: Icon(Symbols.search_rounded)),
               onChanged: (v) => setState(() => _q = v.trim()),
             ),
           ),
@@ -148,7 +149,7 @@ class _ExamListState extends State<ExamList> {
               if (docs.isEmpty) {
                 return SingleChildScrollView(
                   child: EmptyState(
-                    icon: Icons.assignment_outlined,
+                    icon: Symbols.assignment_rounded,
                     title: _q.isEmpty ? 'لا توجد اختبارات بعد' : 'لا توجد نتائج',
                     text: _q.isEmpty ? 'الاختبارات التي تسجّلها تظهر هنا مجمّعة حسب اليوم.' : null,
                   ),
@@ -217,7 +218,7 @@ class _ExamListState extends State<ExamList> {
             ),
             if (pending)
               Row(children: [
-                Icon(Icons.cloud_upload_outlined, size: 14, color: context.goldFg),
+                Icon(Symbols.cloud_upload_rounded, size: 14, color: context.goldFg),
                 const SizedBox(width: 4),
                 Text('لم يُرسل بعد', style: TextStyle(color: context.goldFg, fontSize: 11.5)),
               ]),

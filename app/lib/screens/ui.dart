@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -350,12 +351,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(color: context.soft, shape: BoxShape.circle),
-            child: Icon(icon, size: 56, color: context.accent),
-          ),
+          IconTile(icon, size: 96),
           const SizedBox(height: 20),
           Text(title,
               textAlign: TextAlign.center,
@@ -472,7 +468,7 @@ class _SavedTickState extends State<_SavedTick> with SingleTickerProviderStateMi
                         width: 72,
                         height: 72,
                         decoration: const BoxDecoration(color: okGreen, shape: BoxShape.circle),
-                        child: const Icon(Icons.check_rounded, color: Colors.white, size: 46),
+                        child: const Icon(Symbols.check_rounded, color: Colors.white, size: 46),
                       ),
                       const SizedBox(height: 12),
                       Text(widget.title,
@@ -546,7 +542,7 @@ class OfflineBanner extends StatelessWidget {
                 color: context.goldBg,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 child: Row(children: [
-                  Icon(Icons.wifi_off_rounded, size: 18, color: context.goldFg),
+                  Icon(Symbols.wifi_off_rounded, size: 18, color: context.goldFg),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(text,
@@ -565,7 +561,7 @@ class SettingsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      IconButton(tooltip: 'الإعدادات', icon: const Icon(Icons.tune_rounded), onPressed: () => showSettingsSheet(context));
+      IconButton(tooltip: 'الإعدادات', icon: const Icon(Symbols.tune_rounded), onPressed: () => showSettingsSheet(context));
 }
 
 void showSettingsSheet(BuildContext context) {

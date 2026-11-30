@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -163,7 +164,7 @@ class _SheikhLoginFormState extends State<SheikhLoginForm> {
                   obscureText: true,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.center,
-                  decoration: const InputDecoration(labelText: 'رمز الدخول', prefixIcon: Icon(Icons.lock_outline)),
+                  decoration: const InputDecoration(labelText: 'رمز الدخول', prefixIcon: Icon(Symbols.lock_rounded)),
                   onSubmitted: (_) => _login(list),
                 ),
                 if (_bioAvail && Bio.sheikhId == null)
@@ -176,7 +177,7 @@ class _SheikhLoginFormState extends State<SheikhLoginForm> {
                 const SizedBox(height: 18),
                 _busy
                     ? const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()))
-                    : BigButton(icon: Icons.login, text: 'دخول', onPressed: () => _login(list), gold: true),
+                    : BigButton(icon: Symbols.login_rounded, text: 'دخول', onPressed: () => _login(list), gold: true),
               ],
             );
           },
@@ -509,12 +510,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(color: context.soft, borderRadius: BorderRadius.circular(16)),
-              child: Icon(Icons.lock_outline, color: context.accent),
-            ),
+            const IconTile(Symbols.lock_rounded, tone: Tone.navy, size: 50),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -535,12 +531,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(color: context.surface.withOpacity(.6), borderRadius: BorderRadius.circular(16)),
-              child: Icon(Icons.block_rounded, color: context.goldFg),
-            ),
+            const IconTile(Symbols.event_busy_rounded, tone: Tone.gold, size: 50),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -643,7 +634,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
               key: const Key('homeMenu'),
               borderRadius: BorderRadius.circular(14),
               onTap: _menu,
-              child: SizedBox(width: 46, height: 46, child: Icon(Icons.tune_rounded, color: context.ink)),
+              child: SizedBox(width: 46, height: 46, child: Icon(Symbols.tune_rounded, color: context.ink)),
             ),
           ),
         ]),
@@ -659,18 +650,12 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     bool tested(Student s) => _todayLog(s.id) == null && _todayExam(s.id) != null;
     final rest = all.where((s) => _todayLog(s.id) == null && !tested(s)).toList();
     final holiday = _holidayAll || _holidayHalaqa;
-    Widget item(IconData ic, String t, {String? sub, Color? color, Widget? trailing, VoidCallback? onTap}) => InkWell(
+    Widget item(IconData ic, String t, {String? sub, Color? color, Tone tone = Tone.blue, Widget? trailing, VoidCallback? onTap}) => InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 11),
+            padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                    color: color == null ? context.soft : context.badBg, borderRadius: BorderRadius.circular(13)),
-                child: Icon(ic, color: color ?? context.accent, size: 21),
-              ),
+              IconTile(ic, tone: tone, size: 44),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -686,15 +671,15 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
       context,
       title: _halaqaName.isEmpty ? 'الحلقة' : _halaqaName,
       builder: (ctx, setSheet) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        item(Icons.search, 'بحث عن طالب', onTap: () {
+        item(Symbols.search_rounded, 'بحث عن طالب', onTap: () {
           Navigator.pop(ctx);
           setState(() => _searchOn = true);
         }),
-        item(Icons.list_alt_rounded, 'سجل الأسبوع', sub: 'حضور وحفظ كل طالب خلال الأسبوع', onTap: () {
+        item(Symbols.checklist_rounded, 'سجل الأسبوع', tone: Tone.purple, sub: 'حضور وحفظ كل طالب خلال الأسبوع', onTap: () {
           Navigator.pop(ctx);
           _openWeek();
         }),
-        item(Icons.replay_rounded, 'آخر تسميع تحت كل طالب',
+        item(Symbols.history_rounded, 'آخر تسميع تحت كل طالب',
             trailing: Switch(
               value: _showLast,
               onChanged: (v) {
@@ -707,17 +692,17 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
               setSheet(() {});
             }),
         if (!_isSessionDay)
-          item(Icons.add_rounded, _extraHalaqa ? 'إلغاء جلسة التحفيظ الإضافية' : 'جلسة تحفيظ إضافية للحلقة', onTap: () {
+          item(Symbols.add_rounded, tone: Tone.green, _extraHalaqa ? 'إلغاء جلسة التحفيظ الإضافية' : 'جلسة تحفيظ إضافية للحلقة', onTap: () {
             Navigator.pop(ctx);
             _toggleExtra();
           }),
         if (!_holidayAll && !_locked)
-          item(Icons.block_rounded, _holidayHalaqa ? 'إلغاء إجازة الحلقة' : 'إجازة للحلقة اليوم', onTap: () {
+          item(Symbols.event_busy_rounded, tone: Tone.gold, _holidayHalaqa ? 'إلغاء إجازة الحلقة' : 'إجازة للحلقة اليوم', onTap: () {
             Navigator.pop(ctx);
             _toggleHoliday();
           }),
         if (rest.isNotEmpty && !holiday && !_locked)
-          item(Icons.close_rounded, 'تسجيل الباقين غائبين', sub: studentsCount(rest.length), color: context.badFg, onTap: () {
+          item(Symbols.close_rounded, 'تسجيل الباقين غائبين', sub: studentsCount(rest.length), color: context.badFg, tone: Tone.red, onTap: () {
             Navigator.pop(ctx);
             _markRestAbsent(rest);
           }),
@@ -831,7 +816,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                     child: Row(children: [
-                      Icon(on ? Icons.radio_button_checked : Icons.radio_button_off,
+                      Icon(on ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
                           color: on ? ctx.accent : ctx.sub, size: 22),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1009,10 +994,10 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                           autofocus: _q.isEmpty,
                           decoration: InputDecoration(
                             hintText: 'بحث عن طالب',
-                            prefixIcon: const Icon(Icons.search),
+                            prefixIcon: const Icon(Symbols.search_rounded),
                             isDense: true,
                             suffixIcon: IconButton(
-                              icon: const Icon(Icons.close_rounded),
+                              icon: const Icon(Symbols.close_rounded),
                               onPressed: () => setState(() {
                                 _q = '';
                                 _searchOn = false;
@@ -1024,7 +1009,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                       ),
                     if (all.isEmpty)
                       const EmptyState(
-                        icon: Icons.groups_rounded,
+                        icon: Symbols.groups_rounded,
                         title: 'لا يوجد طلاب في الحلقة',
                         text: 'تضيف الإدارة الطلاب من لوحة الإدارة، ويظهرون هنا مباشرة.',
                       ),
@@ -1055,7 +1040,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                       Panel(
                         color: context.okBg,
                         child: Row(children: [
-                          Icon(Icons.check_circle_rounded, color: context.okFg),
+                          Icon(Symbols.check_circle_rounded, color: context.okFg),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text('سجّلت كل الطلاب اليوم — بارك الله فيك',
@@ -1437,7 +1422,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(children: [
-                Icon(sel ? Icons.radio_button_checked : Icons.radio_button_off,
+                Icon(sel ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
                     color: sel ? context.chosen : context.sub, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1790,7 +1775,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
         padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
         decoration: BoxDecoration(color: context.goldBg, borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
-          Icon(Icons.info_outline_rounded, size: 20, color: context.goldFg),
+          Icon(Symbols.info_rounded, size: 20, color: context.goldFg),
           const SizedBox(width: 8),
           Expanded(
             child: Text('راجع من نفس الجزء — مراجعة فقط اليوم؟',
@@ -1808,7 +1793,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
             visualDensity: VisualDensity.compact,
             tooltip: 'إخفاء',
             onPressed: () => setState(() => _reviewOnlyHint = false),
-            icon: Icon(Icons.close_rounded, size: 18, color: context.goldFg),
+            icon: Icon(Symbols.close_rounded, size: 18, color: context.goldFg),
           ),
         ]),
       );
@@ -2259,13 +2244,13 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
                   decoration: BoxDecoration(
                       color: ctx.field, borderRadius: BorderRadius.circular(14), border: Border.all(color: ctx.line)),
                   child: Row(children: [
-                    stepBtn(Icons.add, idx >= 0 && idx < toAyahs.length - 1 ? () => upd(() => _to = toAyahs[idx + 1]) : null),
+                    stepBtn(Symbols.add_rounded, idx >= 0 && idx < toAyahs.length - 1 ? () => upd(() => _to = toAyahs[idx + 1]) : null),
                     Expanded(
                       child: Text('${ayahNo(_to!)}',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ctx.ink)),
                     ),
-                    stepBtn(Icons.remove, idx > 0 ? () => upd(() => _to = toAyahs[idx - 1]) : null),
+                    stepBtn(Symbols.remove_rounded, idx > 0 ? () => upd(() => _to = toAyahs[idx - 1]) : null),
                   ]),
                 ),
               ),
@@ -2398,7 +2383,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
               haptic();
               setState(() => _reviews.removeAt(i));
             },
-            icon: Icon(Icons.close_rounded, size: 20, color: context.sub),
+            icon: Icon(Symbols.close_rounded, size: 20, color: context.sub),
           ),
         ]),
       ));
@@ -2416,7 +2401,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
         child: Wrap(spacing: 6, runSpacing: 6, children: [
           for (final q in quick)
             ActionChip(
-              avatar: Icon(Icons.add, size: 18, color: context.accent),
+              avatar: Icon(Symbols.add_rounded, size: 18, color: context.accent),
               label: Text(q.key),
               labelStyle: TextStyle(color: context.accent, fontWeight: FontWeight.w700, fontFamily: 'Cairo'),
               backgroundColor: context.soft,
@@ -2647,7 +2632,7 @@ class LastRecital extends StatelessWidget {
     };
     final body = <Widget>[
       Row(children: [
-        if (!compact) ...[Icon(Icons.replay_rounded, size: 18, color: context.accent), const SizedBox(width: 6)],
+        if (!compact) ...[Icon(Symbols.history_rounded, size: 18, color: context.accent), const SizedBox(width: 6)],
         Expanded(
           child: Text('آخر تسميع · ${_when(last)}',
               style: TextStyle(color: context.accent, fontWeight: FontWeight.w800, fontSize: compact ? 12 : 14.5)),
@@ -2701,7 +2686,7 @@ class LastRecital extends StatelessWidget {
           const Spacer(),
           if (onTap != null) ...[
             Text('آخر الجلسات', style: TextStyle(color: context.accent, fontWeight: FontWeight.w800, fontSize: 12.5)),
-            Icon(Icons.chevron_left_rounded, size: 18, color: context.accent),
+            Icon(Symbols.chevron_left_rounded, size: 18, color: context.accent),
           ],
         ]),
       ]),

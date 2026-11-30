@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -192,14 +193,14 @@ class ReadyScreen extends StatelessWidget {
           if (w.entries.isEmpty) {
             return SingleChildScrollView(
               child: EmptyState(
-                icon: Icons.fact_check_outlined,
+                icon: Symbols.assignment_turned_in_rounded,
                 title: 'لا يوجد طلاب جاهزون الآن',
                 text: 'يظهر الطالب هنا بعد أن يُتمّ حفظ الجزء ويُسمّعه كاملًا في جلسة واحدة، أو بتصريح من الإدارة.',
                 action: SizedBox(
                   width: 220,
                   child: GoldButton(
                     text: 'اختبار جديد',
-                    icon: Icons.add_rounded,
+                    icon: Symbols.add_rounded,
                     onPressed: () => Navigator.of(context)
                         .pushReplacement(MaterialPageRoute(builder: (_) => const PickStudentScreen())),
                   ),
