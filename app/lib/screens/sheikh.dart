@@ -495,19 +495,14 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
   Color get _sub2 => Color.lerp(context.sub, context.txt, .28)!;
 
   Widget _header(DateTime now, int done, int recited, int absent, int tested, int pending, int total) {
-    final names = _sheikhs
+    final nameList = _sheikhs
         .where((x) => x['halaqaId'] == _halaqaId)
         .map((x) => (x['name'] ?? '').toString())
         .where((n) => n.isNotEmpty)
-        .join('، ');
+        .toList();
+    if (nameList.isEmpty && _sheikhName.isNotEmpty) nameList.add(_sheikhName);
     final holiday = _holidayAll || _holidayHalaqa;
-    final kind = _locked
-        ? 'ليس يوم تحفيظ'
-        : holiday
-            ? 'إجازة'
-            : (!_isSessionDay && _extraHalaqa)
-                ? 'جلسة إضافية'
-                : 'جلسة تحفيظ';
+    const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     Widget card;
     if (_locked) {
       card = Panel(
@@ -632,12 +627,13 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${dayName(now)} · ${now.day} ${months[now.month - 1]}',
+                  style: TextStyle(color: context.accent, fontSize: 14, fontWeight: FontWeight.w700, height: 1.4)),
               Text(_halaqaName.isEmpty ? 'الحلقة' : _halaqaName,
                   style: TextStyle(color: context.ink, fontSize: 22, fontWeight: FontWeight.w800, height: 1.35)),
-              Text('${dayName(now)} ${now.day}/${now.month} · $kind',
-                  style: TextStyle(color: _sub2, fontSize: 13.5, height: 1.4)),
-              if ((names.isEmpty ? _sheikhName : names).isNotEmpty)
-                Text('المشايخ: ${names.isEmpty ? _sheikhName : names}', style: TextStyle(color: context.sub, fontSize: 12.5, height: 1.4)),
+              if (nameList.isNotEmpty)
+                Text('${nameList.length == 1 ? 'الشيخ' : 'المشايخ'}: ${nameList.join('، ')}',
+                    style: TextStyle(color: _sub2, fontSize: 13, height: 1.4)),
             ]),
           ),
           Material(
