@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import 'logic.dart';
 import 'clock.dart';
+import 'labels.dart';
 
 class Halaqa {
   final String id, name;
@@ -365,13 +366,8 @@ class Repo {
 
   static String logBrief(Map<String, dynamic> l) {
     String f(dynamic n) => (n is num ? n.toDouble() : 0.0).toStringAsFixed(1);
-    final st = switch (l['status']) {
-      'recited' => 'سمّع',
-      'norecite' => 'لم يسمّع',
-      'absent' => 'غائب',
-      'excused' => 'غائب بعذر',
-      _ => (l['status'] ?? '').toString(),
-    };
+    final raw = (l['status'] ?? '').toString();
+    final st = statusLabel(raw).isEmpty ? raw : statusLabel(raw);
     final parts = <String>[st];
     final nm = l['newMem'];
     if (nm is Map) parts.add('حفظ: ${nm['label'] ?? ''} (${f(l['newPages'])} ص)');

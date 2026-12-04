@@ -557,6 +557,75 @@ class OfflineBanner extends StatelessWidget {
   }
 }
 
+/// تنقّل بين فترات (أسبوع/شهر): السابق ← العنوان → التالي (لا تالي بعد الفترة الحالية)
+class PeriodNav extends StatelessWidget {
+  final String title, currentLabel, prevTip, nextTip;
+  final int offset;
+  final ValueChanged<int> onChanged;
+  const PeriodNav({
+    super.key,
+    required this.title,
+    required this.offset,
+    required this.onChanged,
+    required this.currentLabel,
+    required this.prevTip,
+    required this.nextTip,
+  });
+
+  @override
+  Widget build(BuildContext context) => Panel(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        child: Row(children: [
+          IconButton(
+            tooltip: prevTip,
+            onPressed: () {
+              haptic();
+              onChanged(offset + 1);
+            },
+            icon: Transform.flip(flipX: true, child: Icon(Symbols.chevron_left_rounded, color: context.accent)),
+          ),
+          Expanded(
+            child: Column(children: [
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15.5)),
+              if (offset == 0) Text(currentLabel, style: TextStyle(color: context.sub, fontSize: 11.5)),
+            ]),
+          ),
+          IconButton(
+            tooltip: nextTip,
+            onPressed: offset == 0
+                ? null
+                : () {
+                    haptic();
+                    onChanged(offset - 1);
+                  },
+            icon: Icon(Symbols.chevron_left_rounded, color: offset == 0 ? context.line : context.accent),
+          ),
+        ]),
+      );
+}
+
+/// مربع رقم صغير مع عنوانه (يُستخدم في صف داخل Row)
+class StatTile extends StatelessWidget {
+  final String value, label;
+  final Color? color;
+  const StatTile(this.value, this.label, {super.key, this.color});
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Panel(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          child: Column(children: [
+            FittedBox(
+                child: Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color ?? context.ink))),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: context.sub)),
+          ]),
+        ),
+      );
+}
+
 /// تنبيه: ساعة الجوال أو منطقته الزمنية غير مضبوطة (التطبيق يصحّح تلقائيًا)
 class ClockBanner extends StatelessWidget {
   const ClockBanner({super.key});
