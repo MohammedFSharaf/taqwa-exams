@@ -93,6 +93,23 @@
   dialog.deddlg{width:min(460px,94vw);border:0;border-radius:24px;padding:30px 26px 24px;color:#fff;position:relative;
     background:radial-gradient(120% 80% at 80% 0%,#2a7a5b 0%,#14432f 45%,#0b261b 100%)}
   dialog.deddlg::backdrop{background:rgba(5,20,14,.6)}
+  /* الإهداء بألوان الشعار (كحلي وأزرق) مثل التطبيق */
+  dialog.deddlg{background:radial-gradient(120% 80% at 80% 0%,#1C6E9E 0%,#0B3F63 48%,#082A43 100%)}
+  dialog.deddlg::backdrop{background:rgba(4,18,32,.62)}
+  .deddlg .dhead b,.deddlg .dintro{color:#D5E6F1} .deddlg .dout{color:#C6DAE8}
+  .deddlg .dglass{background:rgba(255,255,255,.06);border-color:rgba(213,230,241,.16)}
+  .deddlg .dr{border-bottom-color:rgba(213,230,241,.1)}
+  /* الإهداء: يتسع للشاشة بدون شريط تمرير أبيض */
+  dialog.deddlg{max-height:94vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,196,106,.45) transparent}
+  dialog.deddlg::-webkit-scrollbar{width:6px} dialog.deddlg::-webkit-scrollbar-track{background:transparent}
+  dialog.deddlg::-webkit-scrollbar-thumb{background:rgba(233,196,106,.45);border-radius:6px}
+  @media (max-height:860px){
+    dialog.deddlg{padding:22px 24px 18px}
+    .deddlg .dtitle{height:50px;margin-top:12px} .deddlg .dbar{margin:6px 0 8px}
+    .deddlg .dintro{font-size:13.5px;line-height:1.75;margin-bottom:10px}
+    .deddlg .dr{padding:6px 0} .deddlg .dr b{font-size:14.5px}
+    .deddlg .dout{margin-top:10px;font-size:13px;line-height:1.7}
+  }
   .deddlg .dclose{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:50%;width:32px;height:32px;padding:0;font-size:14px}
   .deddlg .dhead{display:flex;align-items:center;gap:12px}
   .deddlg .dhead img{width:48px;height:48px;border-radius:50%;background:#fff;padding:2px;border:1.5px solid #c9a24a}
