@@ -440,7 +440,7 @@
   .nd .k .l{color:var(--muted);font-size:13px;font-weight:700}.nd .k .v{font-size:28px;font-weight:800;color:var(--navy);line-height:1.3}
   .nd .k .s{font-size:12px;color:var(--muted)} .nd .k .s b.up{color:var(--ok)} .nd .k .s b.dn{color:var(--red)}
   .nd .mini{height:6px;border-radius:9px;background:var(--line);margin:4px 0 2px;overflow:hidden}.nd .mini i{display:block;height:100%;background:var(--ok);border-radius:9px}
-  .nd .g2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+  .nd .g2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
   .nd .hq4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .nd .hc{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:14px;align-items:center;cursor:pointer;min-width:0}
   .nd .hc:hover{background:var(--hover)}
@@ -460,6 +460,19 @@
   .nd .ex .nm{font-weight:800;font-size:15px}.nd .ex .nm a.name{border-bottom:0}.nd .ex .sb{font-size:12.5px;color:var(--muted)}
   .nd .ex .mk2{margin-inline-start:auto;text-align:center;min-width:64px;flex:none}.nd .ex .mk2 .mk{display:block;font-size:18px;font-weight:800}
   .nd .ex .tm{color:var(--muted);font-size:12.5px;min-width:80px;text-align:left;flex:none}
+  .nd .qa{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .nd .qa button{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 16px;font-weight:700;color:var(--navy);box-shadow:var(--sh)}
+  .nd .qa button svg{color:var(--blue)} .nd .qa button:hover{background:var(--hover)}
+  body.dark .nd .qa button{color:var(--text)}
+  .nd .col2{display:flex;flex-direction:column;gap:16px;min-width:0} .nd .col2 .card{margin:0}
+  .nd .abs{display:flex;flex-wrap:wrap;gap:8px}
+  .nd .ab{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:5px 10px 5px 8px;font-size:13.5px}
+  .nd .ab .av{width:26px;height:26px;font-size:12px} .nd .ab a.name{border-bottom:0;font-weight:700} .nd .ab small{color:var(--muted);font-size:11.5px}
+  .nd .ab.ex{background:#FFF8E6;border-color:#F3E2B0} body.dark .nd .ab.ex{background:#2d2614;border-color:#4a3d1c}
+  .pk-list{max-height:340px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+  .pk-list div{padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line)} .pk-list div:last-child{border:0}
+  .pk-list div:hover{background:var(--hover)} .pk-list span{color:var(--muted);font-size:12.5px}
+  @media(max-width:800px){.nd .qa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nd .qa button{justify-content:center;padding:10px}}
   .nd h2 .cnt:empty{display:none}
   .nd h2 .cnt{background:var(--th);color:var(--thtext);border-radius:9px;padding:1px 9px;font-size:12.5px;margin-inline-start:6px;font-weight:700}
   @media(max-width:1100px){.nd .k4{grid-template-columns:1fr 1fr}.nd .g2{grid-template-columns:1fr}}
@@ -540,9 +553,18 @@
     <!-- لوحة اليوم -->
     <section id="tab-home">
       <div class="nd">
+      <div class="qa" id="homeQuick">
+        <button data-qa="exam"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>إضافة اختبار</button>
+        <button data-qa="approve"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>اعتماد اجتياز</button>
+        <button data-qa="student"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>طالب جديد</button>
+        <button data-qa="holiday"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m14 14-4 4"/><path d="m10 14 4 4"/></svg>إجازة</button>
+      </div>
       <div class="k4" id="homeKpis"></div>
       <div class="g2">
-        <div class="card"><h2>حلقات اليوم <span class="cnt" id="homeHqCnt"></span><button class="lnk" data-go="daily">سجل اليوم ←</button></h2><div id="homeHalaqat"></div></div>
+        <div class="col2">
+          <div class="card"><h2>حلقات اليوم <span class="cnt" id="homeHqCnt"></span><button class="lnk" data-go="daily">سجل اليوم ←</button></h2><div id="homeHalaqat"></div></div>
+          <div class="card"><h2>غائبون اليوم <span class="cnt" id="homeAbsCnt"></span></h2><div id="homeAbsent"></div></div>
+        </div>
         <div class="card"><h2>تحتاج متابعة <span class="cnt" id="homeAlCnt"></span></h2><div id="homeAlerts"></div></div>
       </div>
       <div class="card"><h2>آخر الاختبارات <button class="lnk" data-go="exams">كل الاختبارات ←</button></h2><div id="homeExams"></div></div>
@@ -2422,6 +2444,7 @@ function renderHome(){
     away:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     add:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>',
     ready:'<path d="M20 6 9 17l-5-5"/>',
+    wifi:'<path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="m2 2 20 20"/>',
     chev:'<path d="m15 18-6-6 6-6"/>' };
   const ic = (k, z = 20) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
   const cards = sortAr([...S.halaqat]).map(h => {
@@ -2468,9 +2491,28 @@ function renderHome(){
   if (fa.length) al.push(["t-purple", "away", `${fa.length} غياب متكرر`, "غابوا آخر جلستين أو أكثر", "absence"]);
   if (pend.length) al.push(["t-blue", "add", `${pend.length} ${pend.length === 1 ? "طالب جديد" : "طلاب جدد"} بانتظار الموافقة`, "أضافهم المختبرون من التطبيق", "pending"]);
   if (rdy.length) al.push(["t-green", "ready", `${rdy.length} جاهزون للاختبار`, "أنهوا حفظ الجزء ويراجعونه", "ready"]);
+  // أجهزة لم تتصل بالإنترنت منذ يومين أو أكثر (قد يكون عليها تسجيل لم يُرفع)
+  const devLast = new Map();
+  for (const d of S.devices || []){
+    const who = d.sheikhId ? (S.sheikhs.find(x => x.id === d.sheikhId) || {}).name : d.name;
+    if (!who || d.role === "test") continue;
+    const ms = d.lastMs || d.atMs || 0;
+    if (ms > (devLast.get(who) || 0)) devLast.set(who, ms);
+  }
+  const stale = [...devLast.entries()].filter(([, ms]) => ms && Date.now() - ms > 2 * 864e5).sort((a, b) => a[1] - b[1]);
+  if (stale.length) al.push(["t-gold", "wifi", `${stale.length} ${stale.length === 1 ? "جهاز لم يتصل" : "أجهزة لم تتصل"} بالإنترنت`,
+    `${stale.slice(0, 3).map(([n, ms]) => `${esc(n)} (${agoText(ms)})`).join("، ")}${stale.length > 3 ? "…" : ""} `, "settings"]);
   $("homeAlCnt").textContent = al.length || "";
   $("homeAlerts").innerHTML = al.length ? al.map(([t,k,ti,sub,g]) => `<div class="al" data-al="${g}"><span class="tile ${t}">${ic(k,19)}</span><div style="min-width:0"><div class="t">${ti}</div><div class="d">${sub}</div></div><span class="c">${ic("chev",18)}</span></div>`).join("")
     : emptyHtml("لا توجد تنبيهات — كل شيء على ما يرام");
+  // غائبون اليوم
+  const absIds = new Set(studs.map(s => s.id));
+  const absL = S.logs.filter(l => l.date === tk && absIds.has(l.studentId) && (l.status === "absent" || l.status === "excused") && !l.holiday && !isHoliday(tk, (stuById(l.studentId) || {}).halaqaId))
+    .sort((a, b) => (a.status === "excused") - (b.status === "excused") || String(halaqaName((stuById(a.studentId)||{}).halaqaId)).localeCompare(halaqaName((stuById(b.studentId)||{}).halaqaId), "ar"));
+  $("homeAbsCnt").textContent = absL.length || "";
+  $("homeAbsent").innerHTML = absL.length ? `<div class="abs">${absL.slice(0, 24).map(l => { const st = stuById(l.studentId) || {};
+      return `<span class="ab${l.status === "excused" ? " ex" : ""}">${avatarOf(l.studentId, st.name || l.studentName)}${nameLink(l.studentId, st.name || l.studentName)}<small>${esc(halaqaName(st.halaqaId))}${l.status === "excused" ? " · بعذر" : ""}</small></span>`; }).join("")}${absL.length > 24 ? `<span class="ab muted">+${absL.length - 24}</span>` : ""}</div>`
+    : `<p class="muted" style="margin:4px 0">${anyLog ? "لا يوجد غياب مسجّل اليوم" : (isSession ? "لم يُسجَّل تسميع بعد" : "ليس من أيام التحفيظ")}</p>`;
   // آخر الاختبارات
   const last = [...S.exams].sort((a,b)=>(examDate(b)||0)-(examDate(a)||0)).slice(0, 8);
   const MON = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
@@ -2487,6 +2529,27 @@ function renderHome(){
       <div class="mk2">${markHtml(e)}${resPill(e)}</div><div class="tm">${tm(e)}</div></div>`).join("")}</div>`
     : emptyHtml("لا توجد اختبارات بعد");
 }
+// اختيار طالب (للأزرار السريعة)
+function pickStudentDlg(title, onPick){
+  openDialog(title, `<input id="pkQ" placeholder="اكتب اسم الطالب…" autocomplete="off" style="width:100%"><div class="pk-list" id="pkList"></div>`, [{ text:"إلغاء" }]);
+  const draw = () => {
+    const q = norm($("pkQ").value), parts = q.split(/\s+/).filter(Boolean);
+    const list = approvedStudents().filter(s => { const n = norm(s.name); return parts.every(p => n.includes(p)); })
+      .sort((a,b) => a.name.localeCompare(b.name, "ar")).slice(0, 40);
+    $("pkList").innerHTML = list.length ? list.map(s => `<div data-pk="${s.id}">${esc(s.name)} <span>— ${esc(halaqaName(s.halaqaId))}</span></div>`).join("")
+      : `<div style="cursor:default"><span>لا يوجد طالب بهذا الاسم</span></div>`;
+  };
+  $("pkQ").oninput = draw; draw(); setTimeout(() => $("pkQ").focus(), 50);
+  $("pkList").onclick = ev => { const d = ev.target.closest("[data-pk]"); if (!d) return; $("dlg").close(); setTimeout(() => onPick(d.dataset.pk), 30); };
+}
+$("homeQuick").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-qa]"); if (!b) return;
+  const a = b.dataset.qa;
+  if (a === "exam") pickStudentDlg("إضافة اختبار — اختر الطالب", sid => addExamDialog(sid));
+  else if (a === "approve") pickStudentDlg("اعتماد اجتياز — اختر الطالب", sid => approveDialog(sid));
+  else if (a === "student"){ go("students"); setTimeout(() => { $("newN1").scrollIntoView({ block:"center" }); $("newN1").focus(); }, 80); }
+  else if (a === "holiday") go("holidays");
+});
 $("homeAlerts").addEventListener("click", ev => {
   const a = ev.target.closest("[data-al]"); if (!a) return;
   if (a.dataset.al === "ready"){ go("ready"); return; }
@@ -3714,7 +3777,7 @@ function startSecListeners(){
   for (const k of ["app", "pins", "security"]) unsubs.push(onSnapshot(doc(db, "secrets", k),
     d => { S.sec[k] = d.exists() ? d.data() : null; S.sec.err = false; $("curAppPass").value = curPassword() || "(لم تُحدد بعد)"; renderSheikhs(); renderSecurity(); },
     err => { S.sec.err = true; renderSecurity(); }));
-  unsubs.push(onSnapshot(collection(db, "devices"), snap => { S.devices = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSecurity(); },
+  unsubs.push(onSnapshot(collection(db, "devices"), snap => { S.devices = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderSecurity(); if (curTab === "home") renderHome(); },
     err => { S.devices = []; renderSecurity(); }));
 }
 function renderSecurity(){
