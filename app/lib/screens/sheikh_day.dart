@@ -568,7 +568,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
           decoration: BoxDecoration(
             color: context.surface,
-            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+            boxShadow: barShadow,
           ),
           child: GoldButton(text: 'حفظ', onPressed: _saveLocked),
         ),
@@ -1319,7 +1319,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
           decoration: BoxDecoration(
             color: context.surface,
-            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+            boxShadow: barShadow,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

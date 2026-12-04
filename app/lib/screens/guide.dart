@@ -122,7 +122,7 @@ class _GuideScreenState extends State<GuideScreen> {
                     style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
-                        color: cumulative ? const Color(0xFF3B2C00) : context.accent)),
+                        color: cumulative ? goldInk : context.accent)),
               ),
               if (!isLast) Expanded(child: Container(width: 2, color: context.line)),
             ]),

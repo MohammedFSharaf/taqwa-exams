@@ -78,7 +78,7 @@ extension Pal on BuildContext {
   Color get okBg => dark ? const Color(0xFF143022) : const Color(0xFFE2F3E9);
   Color get okFg => dark ? const Color(0xFF5FD08F) : okGreen;
   Color get badBg => dark ? const Color(0xFF3A1A1A) : const Color(0xFFFDECEC);
-  Color get badFg => dark ? const Color(0xFFFF8A80) : const Color(0xFFC0392B);
+  Color get badFg => dark ? const Color(0xFFFF8A80) : badRed;
   Color get chosen => dark ? const Color(0xFF2B79A8) : brandNavy;
 }
 
@@ -149,7 +149,7 @@ class NameAvatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: color ?? const Color(0xFF9AAAB6), shape: BoxShape.circle),
+      decoration: BoxDecoration(color: color ?? mutedGrey, shape: BoxShape.circle),
       child: Text(text ?? initial(name),
           style: TextStyle(color: Colors.white, fontSize: size * 0.4, fontWeight: FontWeight.w800, height: 1.2)),
     );
@@ -206,11 +206,11 @@ class GoldButton extends StatelessWidget {
                 : null,
             child: Center(
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, color: const Color(0xFF3B2C00)), const SizedBox(width: 8)],
+                if (icon != null) ...[Icon(icon, color: goldInk), const SizedBox(width: 8)],
                 Flexible(
                   child: Text(text,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF3B2C00), fontSize: 18, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: goldInk, fontSize: 18, fontWeight: FontWeight.w800)),
                 ),
               ]),
             ),

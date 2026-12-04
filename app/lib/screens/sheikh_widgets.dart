@@ -103,9 +103,9 @@ class LastRecital extends StatelessWidget {
     Widget dot(String? s) {
       final (Color c, String t) = switch (s) {
         'recited' => (okGreen, '✓'),
-        'absent' => (const Color(0xFFC0392B), 'غ'),
-        'excused' => (const Color(0xFFC88A12), 'ع'),
-        'norecite' => (const Color(0xFFE57373), 'ل'),
+        'absent' => (badRed, 'غ'),
+        'excused' => (warnAmber, 'ع'),
+        'norecite' => (softRed, 'ل'),
         _ => (Colors.grey, '·'),
       };
       return Container(

@@ -205,7 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 numColor: context.okFg, onTap: () => _go(const MyExamsScreen())),
                             const SizedBox(width: 12),
                             _stat(allSnap.hasData ? '${_awaitingRetest(all)}' : '…', 'بانتظار الإعادة',
-                                numColor: const Color(0xFFE57373)),
+                                numColor: softRed),
                           ]),
                         ]);
                       },

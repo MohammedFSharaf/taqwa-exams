@@ -200,7 +200,7 @@ class _FinishScreenState extends State<FinishScreen> {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: BoxDecoration(
             color: context.surface,
-            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+            boxShadow: barShadow,
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (!_closed)
@@ -329,7 +329,7 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget build(BuildContext context) {
     final s = widget.setup;
     final total = _total;
-    final color = _passed ? okGreen : const Color(0xFFC0392B);
+    final color = _passed ? okGreen : badRed;
     return PopScope(
       canPop: !_saved,
       onPopInvokedWithResult: (didPop, _) {

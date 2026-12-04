@@ -148,11 +148,11 @@ class _PickStudentScreenState extends State<PickStudentScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFFF2C94C), Color(0xFFDDA915)]),
+                          gradient: goldGradient,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Text('اختبار',
-                            style: TextStyle(color: Color(0xFF3B2C00), fontWeight: FontWeight.w800, fontSize: 16)),
+                            style: TextStyle(color: goldInk, fontWeight: FontWeight.w800, fontSize: 16)),
                       ),
                     ),
                     avatar: okGreen,

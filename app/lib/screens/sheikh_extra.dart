@@ -261,7 +261,7 @@ class _MonthReportScreenState extends State<MonthReportScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
                 decoration: BoxDecoration(
                   color: context.surface,
-                  boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+                  boxShadow: barShadow,
                 ),
                 child: Row(children: [
                   Expanded(
@@ -289,7 +289,7 @@ class _MonthReportScreenState extends State<MonthReportScreen> {
 
   Widget _row(StudentMonth x) {
     final a = x.att;
-    final color = a == null ? const Color(0xFF9AAAB6) : (a >= 80 ? okGreen : a >= 50 ? const Color(0xFFC88A12) : const Color(0xFFC0392B));
+    final color = a == null ? mutedGrey : (a >= 80 ? okGreen : a >= 50 ? warnAmber : badRed);
     Widget chip(String t, Color fg, Color bg) => Padding(
           padding: const EdgeInsetsDirectional.only(end: 6, top: 4),
           child: Tag(t, fg: fg, bg: bg),
@@ -430,7 +430,7 @@ class _HalaqaRankingScreenState extends State<HalaqaRankingScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
                 decoration: BoxDecoration(
                   color: context.surface,
-                  boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+                  boxShadow: barShadow,
                 ),
                 child: Row(children: [
                   Expanded(

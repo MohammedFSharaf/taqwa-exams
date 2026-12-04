@@ -71,9 +71,9 @@ class WeekSum {
 Widget _statusDot(String? st) {
   final (Color c, String t) = switch (st) {
     'recited' => (okGreen, '✓'),
-    'absent' => (const Color(0xFFC0392B), 'غ'),
-    'excused' => (const Color(0xFFC88A12), 'ع'),
-    'norecite' => (const Color(0xFFE57373), 'ل'),
+    'absent' => (badRed, 'غ'),
+    'excused' => (warnAmber, 'ع'),
+    'norecite' => (softRed, 'ل'),
     _ => (Colors.grey, '·'),
   };
   return Container(
@@ -185,10 +185,10 @@ class _WeeklyScreenState extends State<WeeklyScreen> {
   Widget _row(Student s, List<Map<String, dynamic>> logs) {
     final w = WeekSum(logs);
     final color = logs.isEmpty
-        ? const Color(0xFF9AAAB6)
+        ? mutedGrey
         : w.absent >= 2
-            ? const Color(0xFFC0392B)
-            : (w.present == 0 ? const Color(0xFFC88A12) : okGreen);
+            ? badRed
+            : (w.present == 0 ? warnAmber : okGreen);
     final nl = w.newLabels, rl = w.reviewLabels;
     return Panel(
       margin: const EdgeInsets.only(bottom: 8),

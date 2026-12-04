@@ -836,7 +836,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
                     decoration: BoxDecoration(color: goldButton, borderRadius: BorderRadius.circular(10)),
                     child: Text('${todoAll.length}',
-                        style: const TextStyle(color: Color(0xFF3B2C00), fontWeight: FontWeight.w800, fontSize: 14)),
+                        style: const TextStyle(color: goldInk, fontWeight: FontWeight.w800, fontSize: 14)),
                   ),
                 ]),
               ),
@@ -989,10 +989,10 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     };
     final Color avatar = l == null && _todayExam(s.id) != null ? okGreen : switch (status) {
       'recited' => okGreen,
-      'absent' => const Color(0xFFC0392B),
-      'excused' => const Color(0xFFC88A12),
-      'norecite' => const Color(0xFFE57373),
-      _ => const Color(0xFF9AAAB6),
+      'absent' => badRed,
+      'excused' => warnAmber,
+      'norecite' => softRed,
+      _ => mutedGrey,
     };
     final needChoice = l == null && _needsStartChoice(s, st);
     // الحفظ المقترح يُكمل سورة أكبر من صفحة ← تُفتح شاشة الطالب ليُسأل «كيف سمّعها؟»

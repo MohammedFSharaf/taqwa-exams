@@ -251,7 +251,7 @@ class _ExamScreenState extends State<ExamScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                _counterButton('خطأ', '−1', const Color(0xFFC0392B), 'e'),
+                _counterButton('خطأ', '−1', badRed, 'e'),
                 const SizedBox(width: 12),
                 _counterButton('تنبيه', '−½', const Color(0xFFD39A12), 'a'),
               ],
