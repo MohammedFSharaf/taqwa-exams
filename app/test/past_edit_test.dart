@@ -126,5 +126,12 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('معتمد'), findsOneWidget);
     expect(find.text('ناجح'), findsWidgets);
+    final rk = HalaqaRanking.build([st], [lg(ago(0), 'recited', mem: {'pages': 1})], ex, 0);
+    expect(rk.topExams.length, 1); // الاعتماد لا يدخل
+    expect(rk.text('حلقة'), contains('لوحة الشرف'));
+    await t.pumpWidget(MaterialApp(home: Directionality(textDirection: TextDirection.rtl,
+        child: HalaqaRankingScreen(halaqaName: 'حلقة', students: [st], logs: logs, exams: ex))));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
   });
 }

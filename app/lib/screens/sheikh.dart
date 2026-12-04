@@ -686,7 +686,13 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
               builder: (_) => MonthReportScreen(
                   halaqaName: _halaqaName, students: [..._students], logs: [..._logs], exams: [..._exams])));
         }),
-        item(Symbols.workspace_premium_rounded, 'نتائج الاختبارات', tone: Tone.gold, sub: 'اختبارات طلاب الحلقة وعلاماتهم', onTap: () {
+        item(Symbols.workspace_premium_rounded, 'ترتيب الحلقة', tone: Tone.gold, sub: 'لوحة الشرف: الأكثر حفظًا وحضورًا وأعلى العلامات', onTap: () {
+          Navigator.pop(ctx);
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => HalaqaRankingScreen(
+                  halaqaName: _halaqaName, students: [..._students], logs: [..._logs], exams: [..._exams])));
+        }),
+        item(Symbols.assignment_turned_in_rounded, 'نتائج الاختبارات', tone: Tone.blue, sub: 'اختبارات طلاب الحلقة وعلاماتهم', onTap: () {
           Navigator.pop(ctx);
           Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => HalaqaExamsScreen(halaqaName: _halaqaName, students: [..._students], exams: [..._exams])));

@@ -104,6 +104,9 @@ void main() {
     await t.pumpWidget(app(key, HalaqaExamsScreen(halaqaName: 'حلقة أبي بكر', students: sts, exams: ex)));
     await t.pumpAndSettle();
     await shot(t, key, 'p7_exams');
+    await t.pumpWidget(app(key, HalaqaRankingScreen(halaqaName: 'حلقة أبي بكر', students: sts, logs: ml, exams: ex)));
+    await t.pumpAndSettle();
+    await shot(t, key, 'p9_rank');
     // القائمة
     await t.pumpWidget(app(key, SheikhHomeScreen(
         sheikh: const {'id': 'k1', 'name': 'شيخ', 'halaqaId': 'h1'},

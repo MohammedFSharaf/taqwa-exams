@@ -355,3 +355,184 @@ class _MonthReportScreenState extends State<MonthReportScreen> {
     );
   }
 }
+
+// ===================== ترتيب الحلقة الشهري (لوحة الشرف) =====================
+class HalaqaRanking {
+  final String title;
+  final List<StudentMonth> topNew, topAtt;
+  final List<Map<String, dynamic>> topExams;
+  HalaqaRanking(this.title, this.topNew, this.topAtt, this.topExams);
+
+  static HalaqaRanking build(List<Student> students, List<Map<String, dynamic>> logs, List<Map<String, dynamic>> exams, int offset) {
+    final r = MonthReport.build(students, logs, exams, offset);
+    final topNew = r.rows.where((x) => x.newPages > 0).toList()
+      ..sort((a, b) {
+        final c = b.newPages.compareTo(a.newPages);
+        return c != 0 ? c : b.reviewPages.compareTo(a.reviewPages);
+      });
+    final topAtt = r.rows.where((x) => x.counted >= 3 && (x.att ?? 0) > 0).toList()
+      ..sort((a, b) {
+        var c = (b.att ?? 0).compareTo(a.att ?? 0);
+        if (c == 0) c = b.counted.compareTo(a.counted);
+        return c != 0 ? c : b.newPages.compareTo(a.newPages);
+      });
+    final n = DateTime.now();
+    final m = DateTime(n.year, n.month - offset, 1);
+    final mk = dayKey(m).substring(0, 7);
+    final ids = {for (final s in students) s.id};
+    final topExams = exams.where((e) {
+      final d = examTime(e);
+      return ids.contains(e['studentId']) && d != null && dayKey(d).startsWith(mk) &&
+          e['passed'] == true && e['approval'] != true && e['closed'] != true && e['total'] is num;
+    }).toList()
+      ..sort((a, b) => (b['total'] as num).compareTo(a['total'] as num));
+    return HalaqaRanking(r.title, topNew.take(5).toList(), topAtt.take(5).toList(), topExams.take(5).toList());
+  }
+
+  bool get isEmpty => topNew.isEmpty && topAtt.isEmpty && topExams.isEmpty;
+
+  String text(String halaqa) {
+    String medal(int i) => i < 3 ? ['🥇', '🥈', '🥉'][i] : '${i + 1}.';
+    final b = StringBuffer()..writeln('🏆 لوحة الشرف — $halaqa — $title');
+    if (topNew.isNotEmpty) {
+      b..writeln()..writeln('📖 الأكثر حفظًا:');
+      for (var i = 0; i < topNew.length; i++) {
+        b.writeln('${medal(i)} ${topNew[i].s.name} — ${fmtPages(topNew[i].newPages)} صفحة');
+      }
+    }
+    if (topAtt.isNotEmpty) {
+      b..writeln()..writeln('✅ الأكثر التزامًا بالحضور:');
+      for (var i = 0; i < topAtt.length; i++) {
+        b.writeln('${medal(i)} ${topAtt[i].s.name} — ${topAtt[i].att}%');
+      }
+    }
+    if (topExams.isNotEmpty) {
+      b..writeln()..writeln('⭐ أعلى علامات الاختبارات:');
+      for (var i = 0; i < topExams.length; i++) {
+        b.writeln('${medal(i)} ${topExams[i]['studentName'] ?? ''} — ${fmt(topExams[i]['total'])} (${examStepLabel(topExams[i])})');
+      }
+    }
+    b.write('\nبارك الله فيهم ونفع بهم 🌿\nمركز التقوى لتعليم وتحفيظ القرآن الكريم');
+    return b.toString();
+  }
+}
+
+class HalaqaRankingScreen extends StatefulWidget {
+  final String halaqaName;
+  final List<Student> students;
+  final List<Map<String, dynamic>> logs, exams;
+  const HalaqaRankingScreen(
+      {super.key, required this.halaqaName, required this.students, required this.logs, required this.exams});
+
+  @override
+  State<HalaqaRankingScreen> createState() => _HalaqaRankingScreenState();
+}
+
+class _HalaqaRankingScreenState extends State<HalaqaRankingScreen> {
+  int _offset = 0;
+  String get _hq => widget.halaqaName.isEmpty ? 'الحلقة' : widget.halaqaName;
+
+  static const _medals = [Color(0xFFE0A80E), Color(0xFF9AA7B2), Color(0xFFB86E3A)];
+
+  @override
+  Widget build(BuildContext context) {
+    final r = HalaqaRanking.build(widget.students, widget.logs, widget.exams, _offset);
+    return Scaffold(
+      appBar: AppBar(title: const BrandTitle('ترتيب الحلقة')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+        children: [
+          _monthNav(context, _offset, (v) => setState(() => _offset = v)),
+          if (r.isEmpty)
+            const EmptyState(icon: Symbols.workspace_premium_rounded, title: 'لا توجد بيانات لهذا الشهر')
+          else ...[
+            _section(Symbols.assignment_rounded, Tone.green, 'الأكثر حفظًا', [
+              for (final x in r.topNew) (x.s.name, '${fmtPages(x.newPages)} ص', 'مراجعة ${fmtPages(x.reviewPages)} ص'),
+            ]),
+            _section(Symbols.check_circle_rounded, Tone.blue, 'الأكثر التزامًا بالحضور', [
+              for (final x in r.topAtt) (x.s.name, '${x.att}%', 'حضر ${x.present} من ${x.counted} جلسة'),
+            ], empty: 'يظهر من حضر 3 جلسات أو أكثر'),
+            _section(Symbols.workspace_premium_rounded, Tone.gold, 'أعلى علامات الاختبارات', [
+              for (final e in r.topExams) ((e['studentName'] ?? '').toString(), fmt(e['total']), examStepLabel(e)),
+            ], empty: 'لا يوجد ناجحون في اختبارات هذا الشهر'),
+          ],
+        ],
+      ),
+      bottomNavigationBar: r.isEmpty
+          ? null
+          : SafeArea(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+                decoration: BoxDecoration(
+                  color: context.surface,
+                  boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+                ),
+                child: Row(children: [
+                  Expanded(
+                    child: GoldButton(
+                      text: 'إرسال لوحة الشرف واتساب',
+                      onPressed: () => launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(r.text(_hq))}'),
+                          mode: LaunchMode.externalApplication),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(80, 52)),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: r.text(_hq)));
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
+                    },
+                    child: Text('نسخ', style: TextStyle(color: context.ink, fontWeight: FontWeight.w800)),
+                  ),
+                ]),
+              ),
+            ),
+    );
+  }
+
+  Widget _section(IconData ic, Tone tone, String title, List<(String, String, String)> rows, {String? empty}) {
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          IconTile(ic, tone: tone, size: 36),
+          const SizedBox(width: 10),
+          Expanded(child: Text(title, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 16))),
+        ]),
+        const SizedBox(height: 6),
+        if (rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(empty ?? 'لا توجد بيانات', style: TextStyle(color: context.sub, fontSize: 13)),
+          ),
+        for (var i = 0; i < rows.length; i++)
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: i == 0 ? context.goldBg : context.soft,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(children: [
+              Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: i < 3 ? _medals[i] : context.line, shape: BoxShape.circle),
+                child: Text('${i + 1}',
+                    style: TextStyle(color: i < 3 ? Colors.white : context.sub, fontWeight: FontWeight.w800, fontSize: 14)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(rows[i].$1, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15)),
+                  Text(rows[i].$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: context.sub, fontSize: 12)),
+                ]),
+              ),
+              Text(rows[i].$2, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 17)),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
