@@ -13,6 +13,7 @@ import 'pick_student.dart';
 import 'ready.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -36,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static bool _isToday(dynamic t) {
     if (t is! Timestamp) return false;
-    final d = t.toDate(), n = DateTime.now();
+    final d = Clock.gz(t.toDate()), n = Clock.now();
     return d.year == n.year && d.month == n.month && d.day == n.day;
   }
 
@@ -130,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = Clock.now();
     return Scaffold(
       appBar: AppBar(
         title: const BrandTitle('مركز التقوى'),
@@ -145,6 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(children: [
         const OfflineBanner(text: 'لا يوجد إنترنت — الاختبارات محفوظة وتُرسل تلقائيًا عند الاتصال'),
+        const ClockBanner(),
         Expanded(
           child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
             stream: _mine,

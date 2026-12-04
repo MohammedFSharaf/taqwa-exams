@@ -10,6 +10,7 @@ import 'package:taqwa_exams/daily.dart';
 import 'package:taqwa_exams/repo.dart';
 import 'package:taqwa_exams/screens/sheikh.dart';
 import 'package:taqwa_exams/screens/widgets.dart';
+import 'package:taqwa_exams/clock.dart';
 
 Future<void> fonts() async {
   final l = FontLoader('Cairo');
@@ -40,6 +41,7 @@ Future<void> snap(WidgetTester t, GlobalKey k, String n) async {
 }
 
 void main() {
+  setUpAll(Clock.useDeviceTimeForTests);
   final today = dayKey(DateTime.now());
   final y = dayKey(DateTime.now().subtract(const Duration(days: 1)));
   final names = ['يوسف أحمد', 'عبد الله محمود', 'أنس خالد', 'عمر سامي', 'بلال يوسف', 'زيد حسن', 'معاذ علي', 'حمزة إبراهيم'];

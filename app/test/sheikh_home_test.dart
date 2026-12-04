@@ -6,6 +6,7 @@ import 'package:taqwa_exams/daily.dart';
 import 'package:taqwa_exams/logic.dart';
 import 'package:taqwa_exams/repo.dart';
 import 'package:taqwa_exams/screens/sheikh.dart';
+import 'package:taqwa_exams/clock.dart';
 
 const h = 'h1';
 final today = dayKey(DateTime.now());
@@ -71,6 +72,7 @@ Future<void> open(WidgetTester t, SheikhTestData d) async {
 }
 
 void main() {
+  setUpAll(Clock.useDeviceTimeForTests);
   testWidgets('يوم تحفيظ: كل الحالات بدون تعطل، ومن اختبر فقط في قسمه', (t) async {
     await open(t, SheikhTestData(students: students, logs: logs, exams: exams, settings: {'sessionDays': allDays}));
     expect(t.takeException(), isNull);

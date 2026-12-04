@@ -11,6 +11,7 @@ import '../repo.dart';
 import 'exam.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 /// بيانات الاختبار: الحلقة، الطالب، النوع، جزء البداية، إعادة
 class NewExamScreen extends StatefulWidget {
@@ -58,7 +59,7 @@ class _NewExamScreenState extends State<NewExamScreen> {
       final t = _ms(e['createdAt']);
       if (t > m) m = t;
     }
-    return m == 0 ? '' : dayKey(DateTime.fromMillisecondsSinceEpoch(m));
+    return m == 0 ? '' : dayKey(Clock.gz(DateTime.fromMillisecondsSinceEpoch(m)));
   }
 
   /// شرط السجل اليومي: يُطبَّق على الاختبار التالي في المسار فقط (لا على إعادة ناجح بإذن)
@@ -232,7 +233,7 @@ class _NewExamScreenState extends State<NewExamScreen> {
       endJuz: _endJuz!,
       dir: _student!.pathDir,
       isRetest: _isRetest,
-      createdAt: DateTime.now(),
+      createdAt: Clock.nowUtc(),
     );
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamScreen(setup: setup)));
   }
@@ -315,7 +316,7 @@ class _NewExamScreenState extends State<NewExamScreen> {
       );
     }
     final st = _student!;
-    final now = DateTime.now();
+    final now = Clock.now();
     final sel = _selStep;
     final reason = _ready
         ? null

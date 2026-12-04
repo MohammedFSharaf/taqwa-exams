@@ -11,6 +11,7 @@ import 'new_exam.dart';
 import 'pick_student.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 class ReadyEntry {
   final Student student;
@@ -36,7 +37,7 @@ class ReadyWatcher extends ChangeNotifier {
   List<Halaqa> get halaqat => _halaqat;
   List<Student> _students = [];
   List<Halaqa> _halaqat = [];
-  List<Map<String, dynamic>> _exams = [], _logs = [], _progress = [], _permits = [];
+  List<Map<String, dynamic>> _exams = [], _logs = [], _progress = [], _permits = [], _holidays = [];
   // سجل كامل لطلاب يمتد حفظهم قبل نافذة الـ180 يومًا
   final Map<String, List<Map<String, dynamic>>> _fullLogs = {};
   final Set<String> _fetching = {};
@@ -76,6 +77,10 @@ class ReadyWatcher extends ChangeNotifier {
       _permits = v;
       got();
     }, onError: (_) {});
+    Repo.I.holidays().listen((v) {
+      _holidays = v;
+      _schedule();
+    }, onError: (_) {});
   }
 
   void _schedule() {
@@ -91,7 +96,7 @@ class ReadyWatcher extends ChangeNotifier {
       (logsBy[(l['studentId'] ?? '').toString()] ??= []).add(l);
     }
     // طالب أقدم سجلاته عند حافة النافذة ← غالبًا له سجل أقدم: نجلب سجله كاملًا مرة واحدة وندمجه
-    final n = DateTime.now();
+    final n = Clock.now();
     final edge = dayKey(DateTime(n.year, n.month, n.day - _windowDays + 7));
     for (final sid in logsBy.keys.toList()) {
       final list = logsBy[sid]!;
@@ -138,7 +143,7 @@ class ReadyWatcher extends ChangeNotifier {
         final m = _ms(e['createdAt']);
         if (m > last) last = m;
       }
-      final lastDate = last == 0 ? '' : dayKey(DateTime.fromMillisecondsSinceEpoch(last));
+      final lastDate = last == 0 ? '' : dayKey(Clock.gz(DateTime.fromMillisecondsSinceEpoch(last)));
       var lastSame = 0;
       for (final e in ex) {
         if (e['type'] == step.type && e['startJuz'] == step.start) {
@@ -162,9 +167,9 @@ class ReadyWatcher extends ChangeNotifier {
           final m = _ms(e['createdAt']);
           if (m > lastPass) lastPass = m;
         }
-        final lp = lastPass == 0 ? '' : dayKey(DateTime.fromMillisecondsSinceEpoch(lastPass));
+        final lp = lastPass == 0 ? '' : dayKey(Clock.gz(DateTime.fromMillisecondsSinceEpoch(lastPass)));
         final st = dailyStatus(s.pathDir, s.pathStart, passed, logs, progBy[s.id], 1, fromKey: s.pathFrom);
-        out.add(ReadyEntry(s, hById[s.halaqaId], step, !r.ok && permit, reviewDaysLeft(s.pathDir, st, logs, lp)));
+        out.add(ReadyEntry(s, hById[s.halaqaId], step, !r.ok && permit, reviewDaysLeft(s.pathDir, st, logs, lp, holidays: holidayDaysOf(_holidays, s.halaqaId))));
       }
     }
     out.sort((a, b) {

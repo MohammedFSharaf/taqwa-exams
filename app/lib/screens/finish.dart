@@ -10,6 +10,7 @@ import '../logic.dart';
 import '../repo.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 /// إدخال التجويد والأداء والملاحظات
 class FinishScreen extends StatefulWidget {
@@ -249,7 +250,7 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   bool _saved = false;
-  late final DateTime _finishedAt = DateTime.now();
+  late final DateTime _finishedAt = Clock.nowUtc();
 
   bool get _closed => widget.closedAt != null;
   double get _qSum => widget.questions.fold(0.0, (a, q) => a + q.score);
@@ -286,7 +287,7 @@ class _ResultScreenState extends State<ResultScreen> {
       'passed': _passed,
       'notes': widget.notes,
       'createdAt': Timestamp.fromDate(s.createdAt),
-      'createdAtText': dateText(s.createdAt),
+      'createdAtText': dateText(Clock.gz(s.createdAt)),
       'finishedAt': Timestamp.fromDate(_finishedAt),
       'durationSeconds': durationSec,
       'syncedAt': FieldValue.serverTimestamp(),

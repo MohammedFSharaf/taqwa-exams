@@ -10,6 +10,7 @@ import '../daily.dart';
 import '../repo.dart';
 import '../update_check.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 // ===================== إعدادات العرض (حجم الخط، المظهر، الاهتزاز) =====================
 class UiPrefs extends ChangeNotifier {
@@ -517,6 +518,7 @@ class NetWatcher extends ChangeNotifier {
     } catch (_) {
       ok = false;
     }
+    if (ok) Clock.sync();
     if (ok != online) {
       online = ok;
       notifyListeners();
@@ -551,6 +553,33 @@ class OfflineBanner extends StatelessWidget {
                 ]),
               ),
       ),
+    );
+  }
+}
+
+/// تنبيه: ساعة الجوال أو منطقته الزمنية غير مضبوطة (التطبيق يصحّح تلقائيًا)
+class ClockBanner extends StatelessWidget {
+  const ClockBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: NetWatcher.I,
+      builder: (context, _) => !(Clock.skewed || Clock.tzWrong)
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              width: double.infinity,
+              color: context.goldBg,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(children: [
+                Icon(Symbols.history_rounded, size: 18, color: context.goldFg),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('ساعة الجوال أو منطقته الزمنية غير مضبوطة — التطبيق يعتمد توقيت غزة الصحيح تلقائيًا',
+                      style: TextStyle(color: context.goldFg, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                ),
+              ]),
+            ),
     );
   }
 }

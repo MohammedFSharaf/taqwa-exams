@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'logic.dart';
+import 'clock.dart';
 
 class Halaqa {
   final String id, name;
@@ -46,6 +47,7 @@ class Repo {
 
   Future<void> init() async {
     prefs = await SharedPreferences.getInstance();
+    Clock.init(prefs);
   }
 
   String? get uid => auth.currentUser?.uid;
@@ -104,7 +106,7 @@ class Repo {
   /// آخر استخدام للجهاز (لقائمة الأجهزة بلوحة الإدارة)
   void touchDevice() {
     if (!deviceOk) return;
-    _fire(db.collection('devices').doc(uid).set({'lastMs': DateTime.now().millisecondsSinceEpoch}, SetOptions(merge: true)));
+    _fire(db.collection('devices').doc(uid).set({'lastMs': Clock.ms()}, SetOptions(merge: true)));
   }
 
   /// النتيجة: 'ok' أو 'denied' (كلمة سر/رمز خطأ) أو 'offline'
@@ -120,8 +122,8 @@ class Repo {
         if (pin != null) 'pin': pin,
         if (name != null && name.isNotEmpty) 'name': name,
         'at': FieldValue.serverTimestamp(),
-        'atMs': DateTime.now().millisecondsSinceEpoch,
-        'lastMs': DateTime.now().millisecondsSinceEpoch,
+        'atMs': Clock.ms(),
+        'lastMs': Clock.ms(),
         'code': deviceCodeOf(u),
       }, SetOptions(merge: true));
       await (background ? w : w.timeout(const Duration(seconds: 6)));
@@ -239,13 +241,13 @@ class Repo {
       'pathStart': pathStart,
       'createdBy': examinerName ?? '',
       'createdAt': FieldValue.serverTimestamp(),
-    }).then((_) {}, onError: (Object e) {});
+    }).then((_) {}, onError: (Object e) => _report(e));
     return Student(ref.id, name, halaqaId, true, pathDir: pathDir, pathStart: pathStart);
   }
 
   /// حفظ الاختبار — لا ننتظر السيرفر، Firestore يرفعه تلقائيًا عند الاتصال
   void saveExam(String id, Map<String, dynamic> data) {
-    db.collection('exams').doc(id).set(data).then((_) {}, onError: (Object e) {});
+    db.collection('exams').doc(id).set(data).then((_) {}, onError: (Object e) => _report(e));
   }
 
   /// اختبارات طالب معيّن من كل الأجهزة (لمعرفة الإعادة)
@@ -291,7 +293,7 @@ class Repo {
       db.collection('logs').where('studentId', isEqualTo: studentId).snapshots().map(_docs);
   /// سجل آخر [days] يومًا لكل المركز (لقائمة الجاهزين للاختبار)
   Stream<List<Map<String, dynamic>>> recentLogs(int days) {
-    final n = DateTime.now();
+    final n = Clock.now();
     final d = DateTime(n.year, n.month, n.day - days);
     String two(int n) => n.toString().padLeft(2, '0');
     final from = '${d.year}-${two(d.month)}-${two(d.day)}';
@@ -304,7 +306,18 @@ class Repo {
   Stream<Map<String, dynamic>?> studentProgress(String studentId) =>
       db.collection('progress').doc(studentId).snapshots().map((d) => d.data());
 
-  void _fire(Future<void> f) => f.then((_) {}, onError: (Object e) {});
+  /// يُستدعى إذا رفض السيرفر حفظًا (تضبطه الواجهة لإظهار رسالة) — بدل ابتلاع الخطأ بصمت
+  static void Function(String message)? onWriteError;
+
+  static void _report(Object e) {
+    if (e is FirebaseException && e.code == 'permission-denied') {
+      onWriteError?.call('رفض السيرفر حفظ آخر تسجيل: هذا الجهاز غير معتمد. اخرج وادخل من جديد مع الإنترنت.');
+    } else if (e is FirebaseException && e.code != 'unavailable') {
+      onWriteError?.call('تعذّر حفظ آخر تسجيل على السيرفر (${e.code}). تأكد من الإنترنت وأعد المحاولة.');
+    }
+  }
+
+  void _fire(Future<void> f) => f.then((_) {}, onError: (Object e) => _report(e));
 
   /// سجل الطالب لليوم: مستند واحد لكل طالب في كل يوم
   void saveLog(String studentId, String date, Map<String, dynamic> data, {Map<String, dynamic>? prev}) {
@@ -313,12 +326,12 @@ class Repo {
       'studentId': studentId,
       'date': date,
       'updatedAt': FieldValue.serverTimestamp(),
-      'clientAt': DateTime.now().millisecondsSinceEpoch,
+      'clientAt': Clock.ms(),
     }));
     // تسجيل يوم فائت من الشيخ ← سجل التعديلات
     if (prev == null && data['editedBy'] != null) {
       _fire(db.collection('audit').add({
-        'atMs': DateTime.now().millisecondsSinceEpoch,
+        'atMs': Clock.ms(),
         'at': FieldValue.serverTimestamp(),
         'by': data['editedBy'].toString(),
         'source': 'app',
@@ -335,7 +348,7 @@ class Repo {
       final before = logBrief(prev), after = logBrief(data);
       if (before != after) {
         _fire(db.collection('audit').add({
-          'atMs': DateTime.now().millisecondsSinceEpoch,
+          'atMs': Clock.ms(),
           'at': FieldValue.serverTimestamp(),
           'by': (data['editedBy'] ?? data['sheikhName'] ?? '').toString(),
           'source': 'app',

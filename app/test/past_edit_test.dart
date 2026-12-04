@@ -7,6 +7,7 @@ import 'package:taqwa_exams/screens/sheikh.dart';
 import 'package:taqwa_exams/screens/weekly.dart';
 import 'package:taqwa_exams/screens/sheikh_extra.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:taqwa_exams/clock.dart';
 
 String ago(int n) {
   final d = DateTime.now();
@@ -43,6 +44,7 @@ Future<dynamic> home(WidgetTester t, [List<Map<String, dynamic>>? data]) async {
 }
 
 void main() {
+  setUpAll(Clock.useDeviceTimeForTests);
   testWidgets('آخر تسجيل للطالب (أمس): تعديل كامل', (t) async {
     final s = await home(t);
     s.editDay(st, ago(1));

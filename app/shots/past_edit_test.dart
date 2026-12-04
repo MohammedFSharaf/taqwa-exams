@@ -11,6 +11,7 @@ import 'package:taqwa_exams/screens/sheikh_extra.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'review_only_test.dart' show loadFonts, shot;
+import 'package:taqwa_exams/clock.dart';
 
 String ago(int n) {
   final d = DateTime.now();
@@ -41,6 +42,7 @@ Widget app(GlobalKey key, Widget child) => RepaintBoundary(
     );
 
 void main() {
+  setUpAll(Clock.useDeviceTimeForTests);
   testWidgets('تعديل يوم سابق', (t) async {
     await loadFonts();
     Directory('shots_out').createSync(recursive: true);

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../clock.dart';
 import '../daily.dart';
 import '../logic.dart';
 import '../repo.dart';
@@ -15,7 +16,7 @@ const arMonths = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ما�
 
 DateTime? examTime(Map<String, dynamic> e) {
   final t = e['createdAt'];
-  return t is Timestamp ? t.toDate() : null;
+  return t is Timestamp ? Clock.gz(t.toDate()) : null;
 }
 
 String examStepLabel(Map<String, dynamic> e) {
@@ -27,7 +28,7 @@ String examStepLabel(Map<String, dynamic> e) {
 double _n(dynamic v) => v is num ? v.toDouble() : 0;
 
 Widget _monthNav(BuildContext context, int offset, ValueChanged<int> set) {
-  final n = DateTime.now();
+  final n = Clock.now();
   final m = DateTime(n.year, n.month - offset, 1);
   return Panel(
     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -194,7 +195,7 @@ class MonthReport {
   int get exams => rows.fold(0, (a, r) => a + r.exams);
 
   static MonthReport build(List<Student> students, List<Map<String, dynamic>> logs, List<Map<String, dynamic>> exams, int offset) {
-    final n = DateTime.now();
+    final n = Clock.now();
     final m = DateTime(n.year, n.month - offset, 1);
     final mk = dayKey(m).substring(0, 7);
     final by = {for (final s in students) s.id: StudentMonth(s)};
@@ -376,7 +377,7 @@ class HalaqaRanking {
         if (c == 0) c = b.counted.compareTo(a.counted);
         return c != 0 ? c : b.newPages.compareTo(a.newPages);
       });
-    final n = DateTime.now();
+    final n = Clock.now();
     final m = DateTime(n.year, n.month - offset, 1);
     final mk = dayKey(m).substring(0, 7);
     final ids = {for (final s in students) s.id};

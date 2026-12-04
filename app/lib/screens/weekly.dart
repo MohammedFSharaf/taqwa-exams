@@ -6,10 +6,11 @@ import '../logic.dart';
 import '../repo.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 /// بداية الأسبوع (السبت) مع إزاحة بالأسابيع
 DateTime weekStart(int offset) {
-  final n = DateTime.now();
+  final n = Clock.now();
   final today = DateTime(n.year, n.month, n.day);
   final back = (today.weekday - DateTime.saturday) % 7; // السبت = 6
   // بالتقويم (وليس بالساعات) حتى لا يخطئ يومًا عند تغيّر التوقيت الصيفي
@@ -388,7 +389,7 @@ class _StudentWeekScreenState extends State<StudentWeekScreen> {
 
   /// الشيخ يعدّل تسجيلات آخر 7 أيام (بما فيها اليوم)
   bool _editable(Map<String, dynamic> l) {
-    final n = DateTime.now();
+    final n = Clock.now();
     final from = dayKey(DateTime(n.year, n.month, n.day - 6));
     final d = (l['date'] ?? '').toString();
     return d.compareTo(from) >= 0 && d.compareTo(dayKey(n)) <= 0;

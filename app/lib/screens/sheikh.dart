@@ -15,6 +15,7 @@ import 'ui.dart';
 import 'sheikh_extra.dart';
 import 'weekly.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 // ===================== دخول الشيخ (نموذج داخل شاشة الدخول) =====================
 class SheikhLoginForm extends StatefulWidget {
@@ -229,7 +230,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
 
   String get _halaqaId => (widget.sheikh['halaqaId'] ?? '').toString();
   String get _sheikhName => (widget.sheikh['name'] ?? '').toString();
-  String get _today => dayKey(DateTime.now());
+  String get _today => dayKey(Clock.now());
 
   List<int> get _sessionDays {
     final v = _settings['sessionDays'];
@@ -239,7 +240,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
 
   double get _minNew => (_settings['minNewPages'] as num?)?.toDouble() ?? 1;
   double get _minReview => (_settings['minReviewPages'] as num?)?.toDouble() ?? 7;
-  bool get _isSessionDay => _sessionDays.contains(jsDay(DateTime.now()));
+  bool get _isSessionDay => _sessionDays.contains(jsDay(Clock.now()));
   bool get _holidayAll => _holidays.any((h) => h['id'] == 'all_$_today');
   bool get _holidayHalaqa => _holidays.any((h) => h['id'] == '${_halaqaId}_$_today');
   /// جلسة تحفيظ إضافية للحلقة كاملة في يوم ليس يوم تحفيظ (يُحسب فيها الغياب)
@@ -308,7 +309,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
       final ms = t is Timestamp ? t.millisecondsSinceEpoch : 0;
       if (ms > m) m = ms;
     }
-    final last = m == 0 ? '' : dayKey(DateTime.fromMillisecondsSinceEpoch(m));
+    final last = m == 0 ? '' : dayKey(Clock.gz(DateTime.fromMillisecondsSinceEpoch(m)));
     return examReadiness(s.pathDir, s.pathStart, passed, logs, _prOf(s.id), last, fromKey: s.pathFrom);
   }
 
@@ -347,7 +348,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
       final ms = t is Timestamp ? t.millisecondsSinceEpoch : 0;
       if (ms > m) m = ms;
     }
-    return m == 0 ? '' : dayKey(DateTime.fromMillisecondsSinceEpoch(m));
+    return m == 0 ? '' : dayKey(Clock.gz(DateTime.fromMillisecondsSinceEpoch(m)));
   }
   /// اختبار الطالب اليوم (ليس اعتمادًا إداريًا): يُعدّ حضورًا، ولا يُسجَّل غائبًا مع الباقين
   Map<String, dynamic>? _todayExam(String sid) {
@@ -357,7 +358,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
       if (e['studentId'] != sid || e['approval'] == true) continue;
       final t = e['createdAt'];
       if (t is! Timestamp) continue;
-      final d = t.toDate();
+      final d = Clock.gz(t.toDate());
       if (dayKey(d) != _today) continue;
       if (d.millisecondsSinceEpoch > bestMs) {
         bestMs = d.millisecondsSinceEpoch;
@@ -935,7 +936,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     final mine = _logsOf(s.id);
     if (mine.isEmpty) return const [];
     final first = mine.map((l) => (l['date'] ?? '').toString()).reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
-    final n = DateTime.now();
+    final n = Clock.now();
     final out = <String>[];
     for (var i = 1; i <= 6; i++) {
       final d = DateTime(n.year, n.month, n.day - i);
@@ -979,7 +980,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
         if (e['studentId'] == s.id && e['passed'] == true) '${e['type']}|${e['startJuz']}'
     };
     final st = dailyStatus(s.pathDir, s.pathStart, passed, before, _prOf(s.id), _minNew, fromKey: s.pathFrom);
-    final dd = DateTime.tryParse(date) ?? DateTime.now();
+    final dd = DateTime.tryParse(date) ?? Clock.now();
     final sessionDay = _sessionDays.contains(jsDay(dd));
     final base = <String, dynamic>{
       ...(day == null
@@ -998,7 +999,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     if (!later) base['mode'] = st.mode;
     return DayCtx(st, day, base, before.take(5).toList(),
         ready: st.mode == 'review_exam' ? _readiness(s, before) : null,
-        deadline: st.mode == 'review_exam' ? reviewDaysLeft(s.pathDir, st, before, _lastPassDate(s.id)) : null,
+        deadline: st.mode == 'review_exam' ? reviewDaysLeft(s.pathDir, st, before, _lastPassDate(s.id), holidays: holidayDaysOf(_holidays, _halaqaId)) : null,
         next: later
             ? null
             : (draft) => dailyStatus(s.pathDir, s.pathStart, passed, [...before, draft], _prOf(s.id), _minNew,
@@ -1014,7 +1015,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = Clock.now();
     final all = [..._students];
     final numbers = {for (var i = 0; i < all.length; i++) all[i].id: i + 1};
     final students = _q.isEmpty ? all : all.where((s) => s.name.contains(_q)).toList();
@@ -1077,6 +1078,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
             ),
       body: Column(children: [
         const OfflineBanner(),
+        const ClockBanner(),
         Expanded(
           child: !_loaded
               ? const Center(child: CircularProgressIndicator())
@@ -1258,7 +1260,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
       }
     }
     final prog = l == null ? juzProgress(s.pathDir, st) : null;
-    final deadline = st.mode == 'review_exam' ? reviewDaysLeft(s.pathDir, st, _logsOf(s.id), _lastPassDate(s.id)) : null;
+    final deadline = st.mode == 'review_exam' ? reviewDaysLeft(s.pathDir, st, _logsOf(s.id), _lastPassDate(s.id), holidays: holidayDaysOf(_holidays, _halaqaId)) : null;
     final holiday = _holidayAll || _holidayHalaqa;
     Widget action;
     if (l == null && exToday != null) {
@@ -1394,7 +1396,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
         fromKey: s.pathFrom);
     return DayCtx(st, _todayLog(s.id), _base(s, st), before.take(5).toList(),
         ready: st.mode == 'review_exam' ? _readiness(s, before) : null,
-        deadline: st.mode == 'review_exam' ? reviewDaysLeft(s.pathDir, st, before, _lastPassDate(s.id)) : null,
+        deadline: st.mode == 'review_exam' ? reviewDaysLeft(s.pathDir, st, before, _lastPassDate(s.id), holidays: holidayDaysOf(_holidays, _halaqaId)) : null,
         next: (draft) => dailyStatus(s.pathDir, s.pathStart, passed, [...before, draft], _prOf(s.id), _minNew,
             fromKey: s.pathFrom),
         extraOnly: _locked);
@@ -1899,7 +1901,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
       );
 
   /// تعديل يوم سابق (من سجل الأسبوع)
-  bool get _past => widget.date != dayKey(DateTime.now());
+  bool get _past => widget.date != dayKey(Clock.now());
 
   String get _pastDayText {
     final d = DateTime.tryParse(widget.date);
