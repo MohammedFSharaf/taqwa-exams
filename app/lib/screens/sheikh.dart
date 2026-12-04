@@ -12,6 +12,7 @@ import '../repo.dart';
 import '../update_check.dart';
 import 'gate.dart';
 import 'ui.dart';
+import 'sheikh_extra.dart';
 import 'weekly.dart';
 import 'widgets.dart';
 
@@ -679,6 +680,17 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
           Navigator.pop(ctx);
           _openWeek();
         }),
+        item(Symbols.assignment_rounded, 'تقرير الشهر', tone: Tone.green, sub: 'حضور وحفظ الطلاب — إرسال واتساب', onTap: () {
+          Navigator.pop(ctx);
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => MonthReportScreen(
+                  halaqaName: _halaqaName, students: [..._students], logs: [..._logs], exams: [..._exams])));
+        }),
+        item(Symbols.workspace_premium_rounded, 'نتائج الاختبارات', tone: Tone.gold, sub: 'اختبارات طلاب الحلقة وعلاماتهم', onTap: () {
+          Navigator.pop(ctx);
+          Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => HalaqaExamsScreen(halaqaName: _halaqaName, students: [..._students], exams: [..._exams])));
+        }),
         item(Symbols.history_rounded, 'آخر تسميع تحت كل طالب',
             trailing: Switch(
               value: _showLast,
@@ -907,7 +919,86 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
   void _openWeek() {
     haptic();
     Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => WeeklyScreen(halaqaId: _halaqaId, halaqaName: _halaqaName, students: [..._students])));
+        builder: (_) => WeeklyScreen(
+            halaqaId: _halaqaId, halaqaName: _halaqaName, students: [..._students], onEdit: editDay, missing: missingDays)));
+  }
+
+  /// تعديل تسجيل يوم سابق (آخر 7 أيام) من سجل الأسبوع
+  /// أيام تحفيظ من آخر 7 أيام لم يُسجَّل فيها الطالب (بعد أول تسجيل له)
+  List<String> missingDays(Student s) {
+    final mine = _logsOf(s.id);
+    if (mine.isEmpty) return const [];
+    final first = mine.map((l) => (l['date'] ?? '').toString()).reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
+    final n = DateTime.now();
+    final out = <String>[];
+    for (var i = 1; i <= 6; i++) {
+      final d = DateTime(n.year, n.month, n.day - i);
+      final k = dayKey(d);
+      if (k.compareTo(first) < 0) continue;
+      final session = _sessionDays.contains(jsDay(d)) || _holidays.any((h) => h['id'] == 'x_${_halaqaId}_$k');
+      if (!session) continue;
+      if (_holidays.any((h) => h['id'] == 'all_$k' || h['id'] == '${_halaqaId}_$k')) continue;
+      if (mine.any((l) => l['date'] == k)) continue;
+      if (_exams.any((e) => e['studentId'] == s.id && e['approval'] != true && examTime(e) != null && dayKey(examTime(e)!) == k)) continue;
+      out.add(k);
+    }
+    return out;
+  }
+
+  void editDay(Student s, String date) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => StudentDayScreen(
+          student: s,
+          ctxFn: (x) => _ctxAt(x, date),
+          order: [s],
+          halaqaId: _halaqaId,
+          sheikhName: _sheikhName,
+          minNew: _minNew,
+          minReview: _minReview,
+          date: date,
+          builder: _dayScreen,
+          onPickStart: _pickJuzStart,
+        )));
+  }
+
+  /// سياق تعديل يوم سابق: الحالة محسوبة مما قبله، وإن كان بعده تسجيلات يُقفل الحفظ والتسميع
+  DayCtx _ctxAt(Student s, String date) {
+    final all = _logsOf(s.id);
+    final before = all.where((l) => (l['date'] ?? '').toString().compareTo(date) < 0).toList()
+      ..sort((a, b) => (b['date'] ?? '').toString().compareTo((a['date'] ?? '').toString()));
+    final dl = all.where((l) => l['date'] == date);
+    final day = dl.isEmpty ? null : dl.first;
+    final later = all.any((l) => (l['date'] ?? '').toString().compareTo(date) > 0);
+    final passed = {
+      for (final e in _exams)
+        if (e['studentId'] == s.id && e['passed'] == true) '${e['type']}|${e['startJuz']}'
+    };
+    final st = dailyStatus(s.pathDir, s.pathStart, passed, before, _prOf(s.id), _minNew, fromKey: s.pathFrom);
+    final dd = DateTime.tryParse(date) ?? DateTime.now();
+    final sessionDay = _sessionDays.contains(jsDay(dd));
+    final base = <String, dynamic>{
+      ...(day == null
+          ? {
+              ..._base(s, st),
+              'extraDay': !sessionDay,
+              'extraHalaqa': !sessionDay,
+              'holiday': false,
+            }
+          : day)
+    }
+      ..removeWhere((k, _) => const {
+            'id', 'updatedAt', 'clientAt', 'status', 'newMem', 'reviews', 'newPages', 'reviewPages', 'notes', 'reviewOnly'
+          }.contains(k));
+    base['editedBy'] = _sheikhName;
+    if (!later) base['mode'] = st.mode;
+    return DayCtx(st, day, base, before.take(5).toList(),
+        ready: st.mode == 'review_exam' ? _readiness(s, before) : null,
+        deadline: st.mode == 'review_exam' ? reviewDaysLeft(s.pathDir, st, before, _lastPassDate(s.id)) : null,
+        next: later
+            ? null
+            : (draft) => dailyStatus(s.pathDir, s.pathStart, passed, [...before, draft], _prOf(s.id), _minNew,
+                fromKey: s.pathFrom),
+        extraOnly: day?['extraDay'] == true && day?['extraHalaqa'] != true,
+        pastLocked: later);
   }
 
   void _logout() {
@@ -1331,7 +1422,9 @@ class DayCtx {
   final int? deadline; // الأيام المتبقية من مهلة المراجعة
   final DailyStatus Function(Map<String, dynamic> draft)? next; // الحالة بعد تسجيل اليوم
   final bool extraOnly; // تسميع إضافي لطالب في يوم ليس يوم تحفيظ (بدون غياب)
-  DayCtx(this.st, this.todayLog, this.base, this.recent, {this.ready, this.deadline, this.next, this.extraOnly = false});
+  final bool pastLocked; // يوم سابق بعده تسجيلات: تعديل الحضور (بدون تسميع) والملاحظة فقط
+  DayCtx(this.st, this.todayLog, this.base, this.recent,
+      {this.ready, this.deadline, this.next, this.extraOnly = false, this.pastLocked = false});
 }
 
 // ===================== تسجيل طالب لليوم =====================
@@ -1488,6 +1581,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
         if (nm['split'] is bool) _split = nm['split'] as bool;
       }
     }
+    if (l == null && _c.pastLocked) _att = 'absent'; // يوم سابق بعده تسجيلات: بدون تسميع
     if (_from == null && _st.mode == 'memorize' && _st.fromG != null) {
       _hasNew = l == null;
       _from = _st.fromG;
@@ -1797,6 +1891,119 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
           ),
         ]),
       );
+
+  /// تعديل يوم سابق (من سجل الأسبوع)
+  bool get _past => widget.date != dayKey(DateTime.now());
+
+  String get _pastDayText {
+    final d = DateTime.tryParse(widget.date);
+    return d == null ? widget.date : '${dayName(d)} ${d.day}/${d.month}';
+  }
+
+  Widget _pastBanner() => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: context.soft, borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          IconTile(Symbols.edit_rounded, tone: Tone.purple, size: 36),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text('${_c.todayLog == null ? 'تسجيل يوم فائت' : 'تعديل تسجيل'} $_pastDayText',
+                style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15)),
+          ),
+        ]),
+      );
+
+  /// يوم سابق بعده تسجيلات للطالب: الحفظ والتسميع من الإدارة، والشيخ يعدّل الحضور والملاحظة
+  Widget _lockedView(AppBar appBar) {
+    final l = _c.todayLog ?? const {};
+    final wasRecited = l['status'] == 'recited';
+    const atts = ['norecite', 'absent', 'excused'];
+    final nm = l['newMem'];
+    final revs = ((l['reviews'] as List?) ?? []).whereType<Map>().toList();
+    Widget line(String a, String b) => Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(text: '$a: ', style: TextStyle(color: context.sub, fontWeight: FontWeight.w700)),
+              TextSpan(text: b, style: TextStyle(color: context.txt, fontWeight: FontWeight.w700)),
+            ]),
+            style: const TextStyle(fontSize: 14.5, height: 1.5),
+          ),
+        );
+    return Scaffold(
+      appBar: appBar,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
+        children: [
+          _pastBanner(),
+          if (wasRecited)
+            Panel(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  Expanded(
+                    child: Text('ما سُجّل', style: TextStyle(color: context.sub, fontSize: 13, fontWeight: FontWeight.w700)),
+                  ),
+                  Tag('سمّع', fg: context.okFg, bg: context.okBg),
+                ]),
+                if (nm is Map) line('حفظ', '${nm['label'] ?? ''}  (${fmtPages(((l['newPages'] ?? 0) as num).toDouble())} ص)'),
+                if (revs.isNotEmpty)
+                  line('مراجعة',
+                      '${revs.map((r) => r['label'] ?? '').join('، ')}  (${fmtPages(((l['reviewPages'] ?? 0) as num).toDouble())} ص)'),
+              ]),
+            )
+          else
+            PillChoice(
+              items: const ['لم يسمّع', 'غائب', 'بعذر'],
+              selected: atts.indexOf(_att).clamp(0, 2),
+              height: 50,
+              fontSize: 15,
+              onChanged: (i) => setState(() => _att = atts[i]),
+            ),
+          const SizedBox(height: 12),
+          Panel(
+            child: TextField(
+              controller: _notes,
+              decoration: const InputDecoration(hintText: 'ملاحظة (اختياري)', isDense: true),
+            ),
+          ),
+          _box(
+              wasRecited
+                  ? 'بعد هذا اليوم تسجيلات للطالب، لذلك تعديل الحفظ والمراجعة والحضور يكون من الإدارة حتى لا يتأثر ترتيب الحفظ. يمكنك تعديل الملاحظة.'
+                  : 'بعد هذا اليوم تسجيلات للطالب، لذلك تسجيله «سمّع» بهذا اليوم يكون من الإدارة حتى لا يتأثر ترتيب الحفظ.',
+              context.goldBg,
+              context.goldFg),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+          decoration: BoxDecoration(
+            color: context.surface,
+            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+          ),
+          child: GoldButton(text: 'حفظ', onPressed: _saveLocked),
+        ),
+      ),
+    );
+  }
+
+  void _saveLocked() {
+    final l = _c.todayLog ?? const <String, dynamic>{};
+    final wasRecited = l['status'] == 'recited';
+    Repo.I.saveLog(widget.student.id, widget.date, prev: _c.todayLog, {
+      ..._c.base,
+      'status': wasRecited ? 'recited' : _att,
+      'newMem': wasRecited ? l['newMem'] : null,
+      'reviews': wasRecited ? (l['reviews'] ?? <Map<String, dynamic>>[]) : <Map<String, dynamic>>[],
+      if (wasRecited && l['reviewOnly'] == true) 'reviewOnly': true,
+      'newPages': wasRecited ? (l['newPages'] ?? 0) : 0,
+      'reviewPages': wasRecited ? (l['reviewPages'] ?? 0) : 0,
+      'notes': _notes.text.trim(),
+    });
+    showSavedTick(context, sub: widget.student.name);
+    Navigator.of(context).pop();
+  }
 
   int? get _nextIndex {
     final i = widget.order.indexWhere((x) => x.id == widget.student.id);
@@ -2453,7 +2660,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
   Widget build(BuildContext context) {
     final s = widget.student;
     final idx = widget.order.indexWhere((x) => x.id == s.id);
-    final counter = idx >= 0 ? '${idx + 1} من ${widget.order.length}' : '';
+    final counter = _past ? '' : (idx >= 0 ? '${idx + 1} من ${widget.order.length}' : '');
     final appBar = AppBar(
       title: BrandTitle(s.name),
       actions: [
@@ -2463,6 +2670,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
         ),
       ],
     );
+    if (_c.pastLocked) return _lockedView(appBar);
     if (_st.mode == 'needs_start') {
       return Scaffold(appBar: appBar, body: _startPointView());
     }
@@ -2488,6 +2696,7 @@ class _StudentDayScreenState extends State<StudentDayScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
         children: [
+          if (_past) _pastBanner(),
           _topLine(),
           if (_c.extraOnly)
             Center(child: Tag('تسميع إضافي — اليوم ليس يوم تحفيظ', fg: context.goldFg, bg: context.goldBg))

@@ -315,6 +315,21 @@ class Repo {
       'updatedAt': FieldValue.serverTimestamp(),
       'clientAt': DateTime.now().millisecondsSinceEpoch,
     }));
+    // تسجيل يوم فائت من الشيخ ← سجل التعديلات
+    if (prev == null && data['editedBy'] != null) {
+      _fire(db.collection('audit').add({
+        'atMs': DateTime.now().millisecondsSinceEpoch,
+        'at': FieldValue.serverTimestamp(),
+        'by': data['editedBy'].toString(),
+        'source': 'app',
+        'action': 'تسجيل يوم فائت',
+        'target': (data['studentName'] ?? '').toString(),
+        'studentId': studentId,
+        'details': date,
+        'before': '—',
+        'after': logBrief(data),
+      }));
+    }
     // تعديل تسميع سبق تسجيله ← سجل التعديلات
     if (prev != null && prev['status'] != null) {
       final before = logBrief(prev), after = logBrief(data);
@@ -322,7 +337,7 @@ class Repo {
         _fire(db.collection('audit').add({
           'atMs': DateTime.now().millisecondsSinceEpoch,
           'at': FieldValue.serverTimestamp(),
-          'by': (data['sheikhName'] ?? '').toString(),
+          'by': (data['editedBy'] ?? data['sheikhName'] ?? '').toString(),
           'source': 'app',
           'action': 'تعديل تسميع',
           'target': (data['studentName'] ?? '').toString(),

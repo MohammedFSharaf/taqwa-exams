@@ -131,7 +131,12 @@ Widget _kpi(BuildContext context, String n, String l, {Color? color}) => Expande
 class WeeklyScreen extends StatefulWidget {
   final String halaqaId, halaqaName;
   final List<Student> students;
-  const WeeklyScreen({super.key, required this.halaqaId, required this.halaqaName, required this.students});
+  /// تعديل تسجيل يوم (للشيخ): آخر 7 أيام
+  final void Function(Student s, String date)? onEdit;
+  /// أيام تحفيظ فائتة لم يُسجَّل فيها الطالب (للشيخ)
+  final List<String> Function(Student s)? missing;
+  const WeeklyScreen(
+      {super.key, required this.halaqaId, required this.halaqaName, required this.students, this.onEdit, this.missing});
 
   @override
   State<WeeklyScreen> createState() => _WeeklyScreenState();
@@ -200,6 +205,14 @@ class _WeeklyScreenState extends State<WeeklyScreen> {
     );
   }
 
+  int _missCount(Student s) {
+    final f = widget.missing;
+    if (f == null) return 0;
+    final st = weekStart(_offset);
+    final a = dayKey(st), b = dayKey(DateTime(st.year, st.month, st.day + 6));
+    return f(s).where((d) => d.compareTo(a) >= 0 && d.compareTo(b) <= 0).length;
+  }
+
   Widget _row(Student s, List<Map<String, dynamic>> logs) {
     final w = WeekSum(logs);
     final color = logs.isEmpty
@@ -212,13 +225,16 @@ class _WeeklyScreenState extends State<WeeklyScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       onTap: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => StudentWeekScreen(student: s, halaqaId: widget.halaqaId, offset: _offset))),
+          builder: (_) => StudentWeekScreen(student: s, halaqaId: widget.halaqaId, offset: _offset, onEdit: widget.onEdit, missing: widget.missing))),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         NameAvatar(s.name, color: color, size: 42),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.name, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: context.ink)),
+            if (_missCount(s) > 0)
+              Text('${_missCount(s) == 1 ? 'يوم' : '${_missCount(s)} أيام'} بدون تسجيل — اضغط للتسجيل',
+                  style: TextStyle(color: context.goldFg, fontSize: 12.5, fontWeight: FontWeight.w700)),
             if (logs.isEmpty)
               Text('لا يوجد تسجيل هذا الأسبوع', style: TextStyle(color: context.sub, fontSize: 12.5))
             else ...[
@@ -252,7 +268,17 @@ class StudentWeekScreen extends StatefulWidget {
   final Student student;
   final String halaqaId;
   final int offset;
-  const StudentWeekScreen({super.key, required this.student, required this.halaqaId, required this.offset});
+  final void Function(Student s, String date)? onEdit;
+  final Stream<List<Map<String, dynamic>>>? testLogs;
+  final List<String> Function(Student s)? missing;
+  const StudentWeekScreen(
+      {super.key,
+      required this.student,
+      required this.halaqaId,
+      required this.offset,
+      this.onEdit,
+      this.testLogs,
+      this.missing});
 
   @override
   State<StudentWeekScreen> createState() => _StudentWeekScreenState();
@@ -260,7 +286,7 @@ class StudentWeekScreen extends StatefulWidget {
 
 class _StudentWeekScreenState extends State<StudentWeekScreen> {
   late int _offset = widget.offset;
-  late final Stream<List<Map<String, dynamic>>> _logs = Repo.I.halaqaLogs(widget.halaqaId);
+  late final Stream<List<Map<String, dynamic>>> _logs = widget.testLogs ?? Repo.I.halaqaLogs(widget.halaqaId);
 
   static String _status(String? s) => switch (s) {
         'recited' => 'سمّع',
@@ -302,7 +328,13 @@ class _StudentWeekScreenState extends State<StudentWeekScreen> {
               const SizedBox(height: 10),
               if (logs.isEmpty)
                 const EmptyState(icon: Symbols.assignment_rounded, title: 'لا يوجد تسجيل بهذا الأسبوع'),
-              for (final l in logs) _day(l),
+              if (widget.onEdit != null && (logs.any(_editable) || _withMissing(logs).length > logs.length))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text('اضغط على أي يوم من آخر 7 أيام لتعديله',
+                      textAlign: TextAlign.center, style: TextStyle(color: context.sub, fontSize: 12.5)),
+                ),
+              for (final l in _withMissing(logs)) l['_missing'] == true ? _missingDay(l['date'] as String) : _day(l),
             ],
           );
         },
@@ -310,8 +342,61 @@ class _StudentWeekScreenState extends State<StudentWeekScreen> {
     );
   }
 
+  /// تسجيلات الأسبوع مع أيام التحفيظ الفائتة (مرتّبة حسب التاريخ)
+  List<Map<String, dynamic>> _withMissing(List<Map<String, dynamic>> logs) {
+    final f = widget.missing;
+    if (f == null || widget.onEdit == null) return logs;
+    final s = weekStart(_offset);
+    final a = dayKey(s), b = dayKey(DateTime(s.year, s.month, s.day + 6));
+    final miss = f(widget.student).where((d) => d.compareTo(a) >= 0 && d.compareTo(b) <= 0);
+    return [
+      ...logs,
+      for (final d in miss) {'date': d, '_missing': true},
+    ]..sort((x, y) => (x['date'] ?? '').toString().compareTo((y['date'] ?? '').toString()));
+  }
+
+  Widget _missingDay(String date) {
+    final d = DateTime.tryParse(date);
+    return Panel(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      borderColor: context.line,
+      onTap: () {
+        haptic();
+        widget.onEdit!(widget.student, date);
+      },
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(d == null ? date : '${dayName(d)} ${d.day}/${d.month}',
+                style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15)),
+            Text('لم يُسجَّل في هذا اليوم', style: TextStyle(color: context.sub, fontSize: 12.5)),
+          ]),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(color: context.soft, borderRadius: BorderRadius.circular(20)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Symbols.add_rounded, size: 18, color: context.accent),
+            const SizedBox(width: 4),
+            Text('تسجيل', style: TextStyle(color: context.accent, fontWeight: FontWeight.w800, fontSize: 13.5)),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  /// الشيخ يعدّل تسجيلات آخر 7 أيام (بما فيها اليوم)
+  bool _editable(Map<String, dynamic> l) {
+    final n = DateTime.now();
+    final from = dayKey(DateTime(n.year, n.month, n.day - 6));
+    final d = (l['date'] ?? '').toString();
+    return d.compareTo(from) >= 0 && d.compareTo(dayKey(n)) <= 0;
+  }
+
   Widget _day(Map<String, dynamic> l) {
     final d = DateTime.tryParse((l['date'] ?? '').toString());
+    final edit = widget.onEdit != null && _editable(l);
     final st = (l['status'] ?? '').toString();
     final (Color fg, Color bg) = switch (st) {
       'recited' => (context.okFg, context.okBg),
@@ -334,6 +419,12 @@ class _StudentWeekScreenState extends State<StudentWeekScreen> {
     return Panel(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      onTap: edit
+          ? () {
+              haptic();
+              widget.onEdit!(widget.student, (l['date'] ?? '').toString());
+            }
+          : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
@@ -341,6 +432,10 @@ class _StudentWeekScreenState extends State<StudentWeekScreen> {
                 style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15)),
           ),
           Tag(_status(st), fg: fg, bg: bg),
+          if (edit) ...[
+            const SizedBox(width: 6),
+            Icon(Symbols.edit_rounded, size: 18, color: context.accent),
+          ],
         ]),
         if (l['holiday'] == true) line('ملاحظة', 'جلسة بيوم إجازة'),
         if (nm is Map) line('حفظ', '${nm['label'] ?? ''}  (${fmtPages(_num(l['newPages']))} ص)'),
