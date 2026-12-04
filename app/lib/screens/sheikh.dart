@@ -101,6 +101,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
     _showLast = Repo.I.prefs.getBool('sheikh_show_last') ?? false;
     WidgetsBinding.instance.addPostFrameCallback((_) => checkForUpdate(context));
     void on<T>(Stream<T> s, void Function(T) f) => _subs.add(s.listen((v) {
+          _hdCache = null; // بيانات جديدة ← إعادة الحساب
           if (mounted) setState(() => f(v));
         }, onError: (_) {}));
     on(Repo.I.students(_halaqaId), (List<Student> v) {
@@ -131,7 +132,15 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
   }
 
   /// حسابات الحلقة (بدون واجهة) من البيانات الحالية
-  HalaqaDay get _hd => HalaqaDay(
+  HalaqaDay? _hdCache;
+  /// تُبنى مرة وتُعاد ما دامت البيانات واليوم لم يتغيرا
+  HalaqaDay get _hd {
+    final c = _hdCache;
+    if (c != null && c.today == _today) return c;
+    return _hdCache = _newHd();
+  }
+
+  HalaqaDay _newHd() => HalaqaDay(
         halaqaId: _halaqaId,
         logs: _logs,
         exams: _exams,
@@ -161,6 +170,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
   /// حفظ سورة البداية في جزء
   void _pickJuzStart(Student s, int j, String v) {
     final k = juzOrdKey(s.pathDir, j);
+    _hdCache = null;
     setState(() => (_ordLocal[s.id] ??= {})['$k'] = v);
     Repo.I.setJuzStart(s.id, _halaqaId, k, v, _sheikhName);
   }
@@ -183,10 +193,7 @@ class _SheikhHomeScreenState extends State<SheikhHomeScreen> {
           ? 'ناجح ${fmt(e['total'])}'
           : 'لم يجتز ${fmt(e['total'])}';
 
-  Map<String, dynamic>? _todayLog(String sid) {
-    final x = _logs.where((l) => l['id'] == '${sid}_$_today');
-    return x.isEmpty ? null : x.first;
-  }
+  Map<String, dynamic>? _todayLog(String sid) => _hd.logAt(sid, _today);
 
   DailyStatus _statusOf(Student s) => _hd.status(s);
 

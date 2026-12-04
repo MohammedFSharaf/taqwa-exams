@@ -35,18 +35,36 @@ class HalaqaDay {
     required this.today,
   });
 
-  List<Map<String, dynamic>> logsOf(String sid) => logs.where((l) => l['studentId'] == sid).toList();
+  // فهرسة مرة واحدة لكل نسخة (النسخة تُبنى من جديد عند تغيّر البيانات) بدل تصفية كل السجل لكل طالب
+  late final Map<String, List<Map<String, dynamic>>> _logsBy = () {
+    final m = <String, List<Map<String, dynamic>>>{};
+    for (final l in logs) {
+      (m[(l['studentId'] ?? '').toString()] ??= []).add(l);
+    }
+    return m;
+  }();
+  late final Map<String, List<Map<String, dynamic>>> _examsBy = () {
+    final m = <String, List<Map<String, dynamic>>>{};
+    for (final e in exams) {
+      (m[(e['studentId'] ?? '').toString()] ??= []).add(e);
+    }
+    return m;
+  }();
+  final Map<String, DailyStatus> _status = {};
+
+  List<Map<String, dynamic>> logsOf(String sid) => [...?_logsBy[sid]];
+  List<Map<String, dynamic>> _examsOf(String sid) => _examsBy[sid] ?? const [];
 
   Map<String, dynamic>? logAt(String sid, String date) {
-    for (final l in logs) {
-      if (l['studentId'] == sid && l['date'] == date) return l;
+    for (final l in _logsBy[sid] ?? const <Map<String, dynamic>>[]) {
+      if (l['date'] == date) return l;
     }
     return null;
   }
 
   Set<String> passedOf(String sid) => {
-        for (final e in exams)
-          if (e['studentId'] == sid && e['passed'] == true) '${e['type']}|${e['startJuz']}'
+        for (final e in _examsOf(sid))
+          if (e['passed'] == true) '${e['type']}|${e['startJuz']}'
       };
 
   String _dayOfMs(int m) => m == 0 ? '' : dayKey(Clock.gz(DateTime.fromMillisecondsSinceEpoch(m)));
@@ -54,8 +72,7 @@ class HalaqaDay {
   /// تاريخ آخر اختبار للطالب (أي نتيجة)
   String lastExamDate(String sid) {
     var m = 0;
-    for (final e in exams) {
-      if (e['studentId'] != sid) continue;
+    for (final e in _examsOf(sid)) {
       final x = _ms(e['createdAt']);
       if (x > m) m = x;
     }
@@ -65,8 +82,8 @@ class HalaqaDay {
   /// تاريخ آخر اختبار نجح فيه الطالب
   String lastPassDate(String sid) {
     var m = 0;
-    for (final e in exams) {
-      if (e['studentId'] != sid || e['passed'] != true) continue;
+    for (final e in _examsOf(sid)) {
+      if (e['passed'] != true) continue;
       final x = _ms(e['createdAt']);
       if (x > m) m = x;
     }
@@ -77,8 +94,8 @@ class HalaqaDay {
   Map<String, dynamic>? examOn(String sid, String date) {
     Map<String, dynamic>? best;
     var bestMs = -1;
-    for (final e in exams) {
-      if (e['studentId'] != sid || e['approval'] == true) continue;
+    for (final e in _examsOf(sid)) {
+      if (e['approval'] == true) continue;
       final d = examTime(e);
       if (d == null || dayKey(d) != date) continue;
       final m = _ms(e['createdAt']);
@@ -94,10 +111,10 @@ class HalaqaDay {
   List<Map<String, dynamic>> before(String sid, String date) =>
       logsOf(sid).where((l) => _date(l).compareTo(date) < 0).toList()..sort((a, b) => _date(b).compareTo(_date(a)));
 
-  bool hasLogAfter(String sid, String date) => logs.any((l) => l['studentId'] == sid && _date(l).compareTo(date) > 0);
+  bool hasLogAfter(String sid, String date) => (_logsBy[sid] ?? const []).any((l) => _date(l).compareTo(date) > 0);
 
   /// حالة الطالب من كل سجله
-  DailyStatus status(Student s) =>
+  DailyStatus status(Student s) => _status[s.id] ??=
       dailyStatus(s.pathDir, s.pathStart, passedOf(s.id), logsOf(s.id), progressOf(s.id), minNew, fromKey: s.pathFrom);
 
   /// حالة الطالب كما كانت قبل يوم معيّن
