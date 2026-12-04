@@ -6,7 +6,15 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 const a = html.indexOf('// ===== ثوابت الاختبار =====');
 const b = html.indexOf('// ===== Firebase =====');
 if (a < 0 || b < 0) { console.error('engine markers not found'); process.exit(2); }
-const eng = new Function(html.slice(a, b) + '\nreturn { dailyStatus };')();
+// دوال يحتاجها المحرك ومعرّفة خارج قسمه
+const fn = (name) => {
+  const i = html.indexOf(`function ${name}(`);
+  if (i < 0) throw new Error('missing ' + name);
+  let d = 0, j = html.indexOf('{', i);
+  for (; j < html.length; j++) { if (html[j] === '{') d++; else if (html[j] === '}' && --d === 0) break; }
+  return html.slice(i, j + 1);
+};
+const eng = new Function(html.slice(a, b) + '\n' + fn('reviewsCover') + '\nreturn { dailyStatus };')();
 const cases = JSON.parse(fs.readFileSync(casesPath, 'utf8'));
 const pick = (r) => ({
   mode: r.mode,
