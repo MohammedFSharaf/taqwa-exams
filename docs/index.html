@@ -428,6 +428,43 @@
     .pagehead{flex-direction:column}
     dialog{width:96vw}
   }
+
+  /* ===== لوحة اليوم (تصميم ديسمبر) ===== */
+  .nd .tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 6px 14px -6px var(--tc)}
+  .t-blue{background:linear-gradient(135deg,#38B2F0,#0A6FA6);--tc:#0A6FA6}.t-green{background:linear-gradient(135deg,#4CC384,#1E8A4C);--tc:#1E8A4C}
+  .t-gold{background:linear-gradient(135deg,#F5CF55,#C99A10);--tc:#C99A10}.t-purple{background:linear-gradient(135deg,#A78BFA,#6D4BC9);--tc:#6D4BC9}
+  .t-red{background:linear-gradient(135deg,#F0857A,#C0392B);--tc:#C0392B}
+  .nd .k4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .nd .k{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:16px 18px;display:flex;gap:14px;align-items:center;min-width:0}
+  .nd .k>div{flex:1;min-width:0}
+  .nd .k .l{color:var(--muted);font-size:13px;font-weight:700}.nd .k .v{font-size:28px;font-weight:800;color:var(--navy);line-height:1.3}
+  .nd .k .s{font-size:12px;color:var(--muted)} .nd .k .s b.up{color:var(--ok)} .nd .k .s b.dn{color:var(--red)}
+  .nd .mini{height:6px;border-radius:9px;background:var(--line);margin:4px 0 2px;overflow:hidden}.nd .mini i{display:block;height:100%;background:var(--ok);border-radius:9px}
+  .nd .g2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+  .nd .hq4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .nd .hc{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:14px;align-items:center;cursor:pointer;min-width:0}
+  .nd .hc:hover{background:var(--hover)}
+  .nd .ring{--p:0;--rc:#1E8A4C;width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--p)*1%),var(--line) 0)}
+  .nd .ring b{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:13px;color:var(--navy)}
+  .nd .hc .n{font-weight:800;font-size:15.5px} .nd .hc .sh{font-size:12.5px;color:var(--muted)}
+  .nd .hc .m{font-size:12.5px;color:var(--muted);margin-top:3px} .nd .hc .m b{color:var(--text)}
+  .nd .hc .pill{margin-inline-start:auto;align-self:flex-start;white-space:nowrap}
+  .nd .hc.off{opacity:.75}
+  .nd .al{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;cursor:pointer}
+  .nd .al:hover{background:var(--hover)} .nd .al .tile{width:38px;height:38px;border-radius:12px}
+  .nd .al .t{font-weight:800;font-size:14.5px}.nd .al .d{font-size:12.5px;color:var(--muted)}
+  .nd .al .c{margin-inline-start:auto;color:var(--muted);opacity:.6;flex:none}
+  .nd .exg{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  .nd .ex{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);min-width:0}
+  .nd .ex .av{width:38px;height:38px;font-size:15px;flex:none}
+  .nd .ex .nm{font-weight:800;font-size:15px}.nd .ex .nm a.name{border-bottom:0}.nd .ex .sb{font-size:12.5px;color:var(--muted)}
+  .nd .ex .mk2{margin-inline-start:auto;text-align:center;min-width:64px;flex:none}.nd .ex .mk2 .mk{display:block;font-size:18px;font-weight:800}
+  .nd .ex .tm{color:var(--muted);font-size:12.5px;min-width:80px;text-align:left;flex:none}
+  .nd h2 .cnt:empty{display:none}
+  .nd h2 .cnt{background:var(--th);color:var(--thtext);border-radius:9px;padding:1px 9px;font-size:12.5px;margin-inline-start:6px;font-weight:700}
+  @media(max-width:1100px){.nd .k4{grid-template-columns:1fr 1fr}.nd .g2{grid-template-columns:1fr}}
+  @media(max-width:800px){.nd .k4{gap:10px}.nd .k{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}.nd .k>div{width:100%}.nd .k .v{font-size:24px}
+    .nd .hq4,.nd .exg{grid-template-columns:1fr}.nd .ex .tm{display:none}}
 </style>
 </head>
 <body>
@@ -502,12 +539,14 @@
   <main>
     <!-- لوحة اليوم -->
     <section id="tab-home">
-      <div class="kpis" id="homeKpis"></div>
-      <div class="homegrid">
-        <div class="card"><h2>التسميع اليومي حسب الحلقة <button class="lnk" data-go="daily">سجل اليوم ←</button></h2><div id="homeHalaqat"></div></div>
-        <div class="card"><h2>تنبيهات تحتاج متابعة</h2><div id="homeAlerts"></div></div>
+      <div class="nd">
+      <div class="k4" id="homeKpis"></div>
+      <div class="g2">
+        <div class="card"><h2>حلقات اليوم <span class="cnt" id="homeHqCnt"></span><button class="lnk" data-go="daily">سجل اليوم ←</button></h2><div id="homeHalaqat"></div></div>
+        <div class="card"><h2>تحتاج متابعة <span class="cnt" id="homeAlCnt"></span></h2><div id="homeAlerts"></div></div>
       </div>
       <div class="card"><h2>آخر الاختبارات <button class="lnk" data-go="exams">كل الاختبارات ←</button></h2><div id="homeExams"></div></div>
+      </div>
     </section>
 
     <!-- الترتيب والتكريم -->
@@ -2371,57 +2410,81 @@ function renderHome(){
   const isSession = sessionDays().includes(now.getDay());
   // التسميع حسب الحلقة
   const studs = approvedStudents();
-  let totS = 0, totP = 0, newP = 0, revP = 0, anyLog = false;
-  const rows = sortAr([...S.halaqat]).map(h => {
+  let totS = 0, totP = 0, newP = 0, revP = 0, anyLog = false, hqOn = 0, hqReg = 0;
+  const ICO = {
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    exam:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    trend:'<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+    retry:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    pause:'<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    away:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    add:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>',
+    ready:'<path d="M20 6 9 17l-5-5"/>',
+    chev:'<path d="m15 18-6-6 6-6"/>' };
+  const ic = (k, z = 20) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
+  const cards = sortAr([...S.halaqat]).map(h => {
     const hs = studs.filter(s => s.halaqaId === h.id);
     const ids = new Set(hs.map(s=>s.id));
     const ls = S.logs.filter(l => l.date === tk && ids.has(l.studentId));
     const hol = isHoliday(tk, h.id);
-    const pres = ls.filter(l => l.status === "recited" || l.status === "norecite").length
-      + hs.filter(s => !ls.some(l => l.studentId === s.id) && examOnDay(s.id, tk)).length;
+    const exOnly = hs.filter(s => !ls.some(l => l.studentId === s.id) && examOnDay(s.id, tk)).length;
+    const pres = ls.filter(l => l.status === "recited" || l.status === "norecite").length + exOnly;
     const np = ls.reduce((a,l)=>a+(l.status==="recited"?(l.newPages||0):0),0);
     newP += np; revP += ls.reduce((a,l)=>a+(l.status==="recited"?(l.reviewPages||0):0),0);
     if (ls.length) anyLog = true;
-    if (!hol){ totS += hs.length; totP += pres; }
+    if (!hol){ totS += hs.length; totP += pres; hqOn++; if (ls.length) hqReg++; }
+    const reg = Math.min(hs.length, ls.length + exOnly);
+    const full = hs.length && reg >= hs.length;
     let st;
     if (hol) st = pill("p-gr","إجازة");
-    else if (hs.length && ls.length >= hs.length) st = pill("p-ok","مكتمل");
+    else if (full) st = pill("p-ok","مكتمل");
     else if (ls.length) st = pill("p-wa","جارٍ");
     else st = isSession ? pill("p-no","لم تسجّل") : pill("p-gr","ليس يوم تحفيظ");
     const sh = S.sheikhs.filter(x => x.halaqaId === h.id).map(x => x.name).join("، ");
-    const w = hs.length ? Math.min(100, Math.round(ls.length*100/hs.length)) : 0;
-    return `<tr class="click" data-hq="${h.id}"><td>${esc(h.name)}</td><td class="muted hm">${esc(sh) || "—"}</td>
-      <td class="hm" style="width:28%"><div class="hbar"><i style="width:${hol?0:w}%"></i></div></td>
-      <td>${hol||!ls.length ? "—" : `${pres}/${hs.length}`}</td><td>${np ? fp(np)+" ص" : "—"}</td><td>${st}</td></tr>`;
+    const w = hol || !hs.length ? 0 : Math.round(reg*100/hs.length);
+    const meta = hol ? "إجازة اليوم" : ls.length ? `حضر <b>${pres}/${hs.length}</b>${np ? ` · حفظ <b>${fp(np)} ص</b>` : ""}` : (isSession ? "لم يُسجَّل تسميع بعد" : "لا تسميع اليوم");
+    return `<div class="hc${hol || (!ls.length && !isSession) ? " off" : ""}" data-hq="${h.id}"><div class="ring" style="--p:${w};${full ? "" : "--rc:#C99A10"}"><b>${hol || !ls.length ? "—" : `${reg}/${hs.length}`}</b></div>
+      <div style="min-width:0"><div class="n">${esc(h.name)}</div><div class="sh">${sh ? (sh.includes("،") ? "المشايخ: " : "الشيخ: ") + esc(sh) : "—"}</div><div class="m">${meta}</div></div>${st}</div>`;
   }).join("");
-  $("homeHalaqat").innerHTML = rows ? `<table><thead><tr><th>الحلقة</th><th class="hm">الشيخ</th><th class="hm">التسجيل</th><th>الحضور</th><th>حفظ</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
-    : `<p class="muted">لا توجد حلقات بعد</p>`;
+  $("homeHalaqat").innerHTML = cards ? `<div class="hq4">${cards}</div>` : `<p class="muted">لا توجد حلقات بعد</p>`;
+  $("homeHqCnt").textContent = hqOn && (isSession || anyLog) ? `${hqReg} من ${hqOn} سجّلت` : "";
   const att = totS ? Math.round(totP*100/totS) : 0;
+  const up = diff >= 0;
   $("homeKpis").innerHTML = `
-    <div class="kpi"><div class="l">اختبارات اليوم</div><div class="v">${exToday.length}</div><div class="s">${exToday.length ? `${exPass} ناجح · ${exToday.length-exPass} لم يجتز` : "لا يوجد اختبارات اليوم"}</div></div>
-    <div class="kpi"><div class="l">نسبة النجاح هذا الشهر</div><div class="v">${mList.length ? mRate + "%" : "—"}</div>
-      <div class="s ${pList.length && mList.length ? (diff >= 0 ? "up" : "dn") : ""}">${pList.length && mList.length ? `${diff >= 0 ? "▲" : "▼"} ${Math.abs(diff)}% عن الشهر الماضي` : `${mList.length} اختبار هذا الشهر`}</div></div>
-    <div class="kpi"><div class="l">حضور التسميع اليوم</div><div class="v">${anyLog ? att + "%" : "—"}</div><div class="s">${anyLog ? `${totP} من ${totS} طالب` : (isSession ? "لم يُسجَّل تسميع بعد" : "ليس من أيام التحفيظ")}</div></div>
-    <div class="kpi"><div class="l">صفحات الحفظ اليوم</div><div class="v">${fp(newP)}</div><div class="s">مراجعة: ${fp(revP)} صفحة</div></div>`;
+    <div class="k"><span class="tile t-green">${ic("users")}</span><div><div class="l">حضور التسميع اليوم</div><div class="v">${anyLog ? att + "%" : "—"}</div>${anyLog ? `<div class="mini"><i style="width:${att}%"></i></div>` : ""}<div class="s">${anyLog ? `${totP} من ${totS} طالب` : (isSession ? "لم يُسجَّل تسميع بعد" : "ليس من أيام التحفيظ")}</div></div></div>
+    <div class="k"><span class="tile t-blue">${ic("exam")}</span><div><div class="l">اختبارات اليوم</div><div class="v">${exToday.length}</div><div class="s">${exToday.length ? `<b class="up">${exPass} ناجح</b> · ${exToday.length-exPass} لم يجتز` : "لا يوجد اختبارات اليوم"}</div></div></div>
+    <div class="k"><span class="tile t-gold">${ic("book")}</span><div><div class="l">صفحات الحفظ اليوم</div><div class="v">${fp(newP)}</div><div class="s">ومراجعة ${fp(revP)} صفحة</div></div></div>
+    <div class="k"><span class="tile t-purple">${ic("trend")}</span><div><div class="l">النجاح هذا الشهر</div><div class="v">${mList.length ? mRate + "%" : "—"}</div>
+      <div class="s">${pList.length && mList.length ? `<b class="${up ? "up" : "dn"}">${up ? "▲" : "▼"} ${Math.abs(diff)}%</b> عن الشهر الماضي` : `${mList.length} اختبار هذا الشهر`}</div></div></div>`;
   // التنبيهات
   const pr = pendingRetests(), stl = stalledList(), fa = frequentAbsence(), pend = S.students.filter(s=>s.status==="pending"), rdy = readyForExam();
   const al = [];
-  if (pr.length) al.push(["#c0504d", `${pr.length} بانتظار الإعادة`, `أقدمهم: ${esc(pr[0].last.studentName)} — منذ ${daysSince(pr[0].last)} يوم`, "retests"]);
-  if (stl.length) al.push(["var(--amber)", `${stl.length} متوقفون أكثر من ${stallDays()} يومًا`, "بدون اختبار جديد في الخطة", "stats"]);
+  if (pr.length) al.push(["t-red", "retry", `${pr.length} بانتظار الإعادة`, `أقدمهم: ${esc(pr[0].last.studentName)} — منذ ${daysSince(pr[0].last)} يوم`, "retests"]);
+  if (stl.length) al.push(["t-gold", "pause", `${stl.length} متوقفون أكثر من ${stallDays()} يومًا`, "بدون اختبار جديد في الخطة", "stats"]);
   const overdue = approvedStudents().map(st => ({ st, r: reviewLeft(st) })).filter(x => x.r && x.r.left < 0).sort((x, y) => x.r.left - y.r.left);
-  if (overdue.length) al.push(["#c0504d", `${overdue.length} تجاوزوا مهلة المراجعة`, `أكثرهم: ${esc(overdue[0].st.name)} — متجاوز ${-overdue[0].r.left} يوم`, "ready"]);
-  if (fa.length) al.push(["var(--amber)", `${fa.length} غياب متكرر`, "غابوا آخر جلستين أو أكثر", "absence"]);
-  if (pend.length) al.push(["var(--gold)", `${pend.length} طلاب جدد بانتظار الموافقة`, "أضافهم المختبرون من التطبيق", "pending"]);
-  if (rdy.length) al.push(["var(--green)", `${rdy.length} جاهزون للاختبار`, "أنهوا حفظ الجزء ويراجعونه", "ready"]);
-  $("homeAlerts").innerHTML = al.length ? al.map(([c,t,sub,g]) => `<div class="alert" data-al="${g}"><span class="dot" style="background:${c}"></span><div><b>${t}</b><div class="muted">${sub}</div></div></div>`).join("")
+  if (overdue.length) al.push(["t-red", "clock", `${overdue.length} تجاوزوا مهلة المراجعة`, `أكثرهم: ${esc(overdue[0].st.name)} — متجاوز ${-overdue[0].r.left} يوم`, "ready"]);
+  if (fa.length) al.push(["t-purple", "away", `${fa.length} غياب متكرر`, "غابوا آخر جلستين أو أكثر", "absence"]);
+  if (pend.length) al.push(["t-blue", "add", `${pend.length} ${pend.length === 1 ? "طالب جديد" : "طلاب جدد"} بانتظار الموافقة`, "أضافهم المختبرون من التطبيق", "pending"]);
+  if (rdy.length) al.push(["t-green", "ready", `${rdy.length} جاهزون للاختبار`, "أنهوا حفظ الجزء ويراجعونه", "ready"]);
+  $("homeAlCnt").textContent = al.length || "";
+  $("homeAlerts").innerHTML = al.length ? al.map(([t,k,ti,sub,g]) => `<div class="al" data-al="${g}"><span class="tile ${t}">${ic(k,19)}</span><div style="min-width:0"><div class="t">${ti}</div><div class="d">${sub}</div></div><span class="c">${ic("chev",18)}</span></div>`).join("")
     : emptyHtml("لا توجد تنبيهات — كل شيء على ما يرام");
   // آخر الاختبارات
   const last = [...S.exams].sort((a,b)=>(examDate(b)||0)-(examDate(a)||0)).slice(0, 8);
-  const tm = e => { const d = examDate(e); if (!d) return ""; return dayKey(d) === tk ? `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}` : dateText(e); };
-  $("homeExams").innerHTML = last.length ? `<table><thead><tr><th>الطالب</th><th class="hm">الحلقة</th><th>الاختبار</th><th class="hm">المختبر</th><th>العلامة</th><th>النتيجة</th><th class="hm">الوقت</th></tr></thead><tbody>${
-    last.map(e => `<tr><td style="white-space:nowrap">${nameLink(e.studentId, e.studentName, true)}${e.isRetest?' <span class="muted">(إعادة)</span>':''}</td><td class="hm">${hqTag(e.halaqaId, e.halaqaName)}</td>
-      <td>${esc(juzLabel(e))}</td><td class="hm">${esc(e.examinerName)}</td><td>${markHtml(e)}</td>
-      <td>${resPill(e)}</td><td class="muted hm">${tm(e)}</td></tr>`).join("")}</tbody></table>`
+  const MON = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const tm = e => { const d = examDate(e); if (!d) return "";
+    const days = Math.round((new Date(tk) - new Date(dayKey(d))) / 864e5);
+    if (days <= 0) return `اليوم ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    if (days === 1) return "أمس";
+    if (days === 2) return "قبل يومين";
+    if (days < 7) return `قبل ${days} أيام`;
+    return `${d.getDate()} ${MON[d.getMonth()]}${d.getFullYear() !== now.getFullYear() ? " " + d.getFullYear() : ""}`; };
+  $("homeExams").innerHTML = last.length ? `<div class="exg">${
+    last.map(e => `<div class="ex">${avatarOf(e.studentId, e.studentName)}<div style="min-width:0"><div class="nm">${nameLink(e.studentId, e.studentName)}${e.isRetest?' <span class="muted" style="font-weight:400;font-size:12.5px">(إعادة)</span>':''}</div>
+      <div class="sb">${esc(e.halaqaName || halaqaName(e.halaqaId))} · ${esc(juzLabel(e))}</div></div>
+      <div class="mk2">${markHtml(e)}${resPill(e)}</div><div class="tm">${tm(e)}</div></div>`).join("")}</div>`
     : emptyHtml("لا توجد اختبارات بعد");
 }
 $("homeAlerts").addEventListener("click", ev => {
@@ -2435,7 +2498,7 @@ $("homeAlerts").addEventListener("click", ev => {
     list.map(s => `<tr><td>${nameLink(s.id, s.name)}</td><td>${esc(halaqaName(s.halaqaId))}</td><td>${esc(nextText(s))}${ids.has(s.id) ? " " + pill("p-ok","جاهز") : ""}</td><td>${deadlinePill(s)}</td></tr>`).join("")}</tbody></table>`, [{ text:"إغلاق" }], true);
 });
 $("homeHalaqat").addEventListener("click", ev => {
-  const r = ev.target.closest("tr[data-hq]"); if (!r) return;
+  const r = ev.target.closest("[data-hq]"); if (!r) return;
   $("dDate").value = dayKey(nowG()); $("dHalaqa").value = r.dataset.hq; renderDaily(); go("daily");
 });
 
