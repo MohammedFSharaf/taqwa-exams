@@ -47,7 +47,7 @@ class Repo {
 
   Future<void> init() async {
     prefs = await SharedPreferences.getInstance();
-    Clock.init(prefs);
+    Clock.init(prefs.getInt('clockSkewMs'), (v) => prefs.setInt('clockSkewMs', v));
   }
 
   String? get uid => auth.currentUser?.uid;

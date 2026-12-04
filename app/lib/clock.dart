@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// الوقت بتوقيت غزة (مثل لوحة الإدارة)، مصحّحًا بفرق ساعة الجوال عن وقت السيرفر.
 /// كل ما يحدد «اليوم» (تاريخ التسجيل، يوم الأسبوع، المهل) يمر من هنا،
@@ -11,16 +10,17 @@ class Clock {
 
   /// وقت السيرفر ناقص وقت الجوال
   static Duration skew = Duration.zero;
-  static SharedPreferences? _prefs;
+  static Future<void> Function(int ms)? _save;
   static bool _device = false;
 
   /// للفحوصات: وقت الجهاز كما هو (بيئة الفحص بتوقيت UTC)
   static void useDeviceTimeForTests() => _device = true;
   static DateTime? _synced;
 
-  static void init(SharedPreferences p) {
-    _prefs = p;
-    skew = Duration(milliseconds: p.getInt('clockSkewMs') ?? 0);
+  /// [saved]: آخر فرق محفوظ على الجهاز، [save]: لحفظ الفرق الجديد (بدون اعتماد على Flutter هنا)
+  static void init(int? saved, Future<void> Function(int ms) save) {
+    _save = save;
+    skew = Duration(milliseconds: saved ?? 0);
   }
 
   /// اللحظة الحالية الصحيحة (UTC)
@@ -87,7 +87,7 @@ class Clock {
       if (d.inSeconds.abs() < 5) d = Duration.zero;
       skew = d;
       _synced = DateTime.now();
-      await _prefs?.setInt('clockSkewMs', d.inMilliseconds);
+      await _save?.call(d.inMilliseconds);
     } catch (_) {}
   }
 }
