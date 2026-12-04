@@ -10,6 +10,7 @@ import '../daily.dart';
 import '../repo.dart';
 import '../update_check.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 // ===================== إعدادات العرض (حجم الخط، المظهر، الاهتزاز) =====================
 class UiPrefs extends ChangeNotifier {
@@ -77,7 +78,7 @@ extension Pal on BuildContext {
   Color get okBg => dark ? const Color(0xFF143022) : const Color(0xFFE2F3E9);
   Color get okFg => dark ? const Color(0xFF5FD08F) : okGreen;
   Color get badBg => dark ? const Color(0xFF3A1A1A) : const Color(0xFFFDECEC);
-  Color get badFg => dark ? const Color(0xFFFF8A80) : const Color(0xFFC0392B);
+  Color get badFg => dark ? const Color(0xFFFF8A80) : badRed;
   Color get chosen => dark ? const Color(0xFF2B79A8) : brandNavy;
 }
 
@@ -148,7 +149,7 @@ class NameAvatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: color ?? const Color(0xFF9AAAB6), shape: BoxShape.circle),
+      decoration: BoxDecoration(color: color ?? mutedGrey, shape: BoxShape.circle),
       child: Text(text ?? initial(name),
           style: TextStyle(color: Colors.white, fontSize: size * 0.4, fontWeight: FontWeight.w800, height: 1.2)),
     );
@@ -205,11 +206,11 @@ class GoldButton extends StatelessWidget {
                 : null,
             child: Center(
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, color: const Color(0xFF3B2C00)), const SizedBox(width: 8)],
+                if (icon != null) ...[Icon(icon, color: goldInk), const SizedBox(width: 8)],
                 Flexible(
                   child: Text(text,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF3B2C00), fontSize: 18, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: goldInk, fontSize: 18, fontWeight: FontWeight.w800)),
                 ),
               ]),
             ),
@@ -517,6 +518,7 @@ class NetWatcher extends ChangeNotifier {
     } catch (_) {
       ok = false;
     }
+    if (ok) Clock.sync();
     if (ok != online) {
       online = ok;
       notifyListeners();
@@ -551,6 +553,102 @@ class OfflineBanner extends StatelessWidget {
                 ]),
               ),
       ),
+    );
+  }
+}
+
+/// تنقّل بين فترات (أسبوع/شهر): السابق ← العنوان → التالي (لا تالي بعد الفترة الحالية)
+class PeriodNav extends StatelessWidget {
+  final String title, currentLabel, prevTip, nextTip;
+  final int offset;
+  final ValueChanged<int> onChanged;
+  const PeriodNav({
+    super.key,
+    required this.title,
+    required this.offset,
+    required this.onChanged,
+    required this.currentLabel,
+    required this.prevTip,
+    required this.nextTip,
+  });
+
+  @override
+  Widget build(BuildContext context) => Panel(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        child: Row(children: [
+          IconButton(
+            tooltip: prevTip,
+            onPressed: () {
+              haptic();
+              onChanged(offset + 1);
+            },
+            icon: Transform.flip(flipX: true, child: Icon(Symbols.chevron_left_rounded, color: context.accent)),
+          ),
+          Expanded(
+            child: Column(children: [
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15.5)),
+              if (offset == 0) Text(currentLabel, style: TextStyle(color: context.sub, fontSize: 11.5)),
+            ]),
+          ),
+          IconButton(
+            tooltip: nextTip,
+            onPressed: offset == 0
+                ? null
+                : () {
+                    haptic();
+                    onChanged(offset - 1);
+                  },
+            icon: Icon(Symbols.chevron_left_rounded, color: offset == 0 ? context.line : context.accent),
+          ),
+        ]),
+      );
+}
+
+/// مربع رقم صغير مع عنوانه (يُستخدم في صف داخل Row)
+class StatTile extends StatelessWidget {
+  final String value, label;
+  final Color? color;
+  const StatTile(this.value, this.label, {super.key, this.color});
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Panel(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          child: Column(children: [
+            FittedBox(
+                child: Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color ?? context.ink))),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: context.sub)),
+          ]),
+        ),
+      );
+}
+
+/// تنبيه: ساعة الجوال أو منطقته الزمنية غير مضبوطة (التطبيق يصحّح تلقائيًا)
+class ClockBanner extends StatelessWidget {
+  const ClockBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: NetWatcher.I,
+      builder: (context, _) => !(Clock.skewed || Clock.tzWrong)
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              width: double.infinity,
+              color: context.goldBg,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(children: [
+                Icon(Symbols.history_rounded, size: 18, color: context.goldFg),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('ساعة الجوال أو منطقته الزمنية غير مضبوطة — التطبيق يعتمد توقيت غزة الصحيح تلقائيًا',
+                      style: TextStyle(color: context.goldFg, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                ),
+              ]),
+            ),
     );
   }
 }

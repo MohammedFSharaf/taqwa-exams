@@ -1,22 +1,19 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../clock.dart';
 import '../daily.dart';
+import '../halaqa_day.dart';
 import '../logic.dart';
 import '../repo.dart';
 import 'my_exams.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../labels.dart';
 
-const arMonths = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
-DateTime? examTime(Map<String, dynamic> e) {
-  final t = e['createdAt'];
-  return t is Timestamp ? t.toDate() : null;
-}
 
 String examStepLabel(Map<String, dynamic> e) {
   final tp = (e['type'] as num?)?.toInt() ?? 1;
@@ -27,50 +24,18 @@ String examStepLabel(Map<String, dynamic> e) {
 double _n(dynamic v) => v is num ? v.toDouble() : 0;
 
 Widget _monthNav(BuildContext context, int offset, ValueChanged<int> set) {
-  final n = DateTime.now();
+  final n = Clock.now();
   final m = DateTime(n.year, n.month - offset, 1);
-  return Panel(
-    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-    child: Row(children: [
-      IconButton(
-        tooltip: 'الشهر السابق',
-        onPressed: () {
-          haptic();
-          set(offset + 1);
-        },
-        icon: Transform.flip(flipX: true, child: Icon(Symbols.chevron_left_rounded, color: context.accent)),
-      ),
-      Expanded(
-        child: Column(children: [
-          Text('${arMonths[m.month - 1]} ${m.year}',
-              textAlign: TextAlign.center, style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15.5)),
-          if (offset == 0) Text('هذا الشهر', style: TextStyle(color: context.sub, fontSize: 11.5)),
-        ]),
-      ),
-      IconButton(
-        tooltip: 'الشهر التالي',
-        onPressed: offset == 0
-            ? null
-            : () {
-                haptic();
-                set(offset - 1);
-              },
-        icon: Icon(Symbols.chevron_left_rounded, color: offset == 0 ? context.line : context.accent),
-      ),
-    ]),
-  );
+  return PeriodNav(
+      title: '${arMonths[m.month - 1]} ${m.year}',
+      offset: offset,
+      onChanged: set,
+      currentLabel: 'هذا الشهر',
+      prevTip: 'الشهر السابق',
+      nextTip: 'الشهر التالي');
 }
 
-Widget _kpi(BuildContext context, String n, String l, {Color? color}) => Expanded(
-      child: Panel(
-        margin: EdgeInsets.zero,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-        child: Column(children: [
-          FittedBox(child: Text(n, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: color ?? context.ink))),
-          Text(l, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: context.sub)),
-        ]),
-      ),
-    );
+Widget _kpi(BuildContext context, String n, String l, {Color? color}) => StatTile(n, l, color: color);
 
 // ===================== نتائج اختبارات الحلقة =====================
 class HalaqaExamsScreen extends StatefulWidget {
@@ -194,7 +159,7 @@ class MonthReport {
   int get exams => rows.fold(0, (a, r) => a + r.exams);
 
   static MonthReport build(List<Student> students, List<Map<String, dynamic>> logs, List<Map<String, dynamic>> exams, int offset) {
-    final n = DateTime.now();
+    final n = Clock.now();
     final m = DateTime(n.year, n.month - offset, 1);
     final mk = dayKey(m).substring(0, 7);
     final by = {for (final s in students) s.id: StudentMonth(s)};
@@ -296,7 +261,7 @@ class _MonthReportScreenState extends State<MonthReportScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
                 decoration: BoxDecoration(
                   color: context.surface,
-                  boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+                  boxShadow: barShadow,
                 ),
                 child: Row(children: [
                   Expanded(
@@ -324,7 +289,7 @@ class _MonthReportScreenState extends State<MonthReportScreen> {
 
   Widget _row(StudentMonth x) {
     final a = x.att;
-    final color = a == null ? const Color(0xFF9AAAB6) : (a >= 80 ? okGreen : a >= 50 ? const Color(0xFFC88A12) : const Color(0xFFC0392B));
+    final color = a == null ? mutedGrey : (a >= 80 ? okGreen : a >= 50 ? warnAmber : badRed);
     Widget chip(String t, Color fg, Color bg) => Padding(
           padding: const EdgeInsetsDirectional.only(end: 6, top: 4),
           child: Tag(t, fg: fg, bg: bg),
@@ -376,7 +341,7 @@ class HalaqaRanking {
         if (c == 0) c = b.counted.compareTo(a.counted);
         return c != 0 ? c : b.newPages.compareTo(a.newPages);
       });
-    final n = DateTime.now();
+    final n = Clock.now();
     final m = DateTime(n.year, n.month - offset, 1);
     final mk = dayKey(m).substring(0, 7);
     final ids = {for (final s in students) s.id};
@@ -465,7 +430,7 @@ class _HalaqaRankingScreenState extends State<HalaqaRankingScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
                 decoration: BoxDecoration(
                   color: context.surface,
-                  boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+                  boxShadow: barShadow,
                 ),
                 child: Row(children: [
                   Expanded(

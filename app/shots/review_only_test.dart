@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:taqwa_exams/daily.dart';
 import 'package:taqwa_exams/repo.dart';
 import 'package:taqwa_exams/screens/sheikh.dart';
+import 'package:taqwa_exams/clock.dart';
 
 Future<void> loadFonts() async {
   final l = FontLoader('Cairo');
@@ -41,6 +42,7 @@ Future<void> shot(WidgetTester t, GlobalKey key, String name) async {
 }
 
 void main() {
+  setUpAll(Clock.useDeviceTimeForTests);
   testWidgets('شاشة التسجيل: حفظ + مراجعة / مراجعة فقط', (t) async {
     await loadFonts();
     Directory('shots_out').createSync(recursive: true);

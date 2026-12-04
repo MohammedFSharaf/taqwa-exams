@@ -10,6 +10,7 @@ import '../logic.dart';
 import '../repo.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 /// إدخال التجويد والأداء والملاحظات
 class FinishScreen extends StatefulWidget {
@@ -199,7 +200,7 @@ class _FinishScreenState extends State<FinishScreen> {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: BoxDecoration(
             color: context.surface,
-            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+            boxShadow: barShadow,
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (!_closed)
@@ -249,7 +250,7 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   bool _saved = false;
-  late final DateTime _finishedAt = DateTime.now();
+  late final DateTime _finishedAt = Clock.nowUtc();
 
   bool get _closed => widget.closedAt != null;
   double get _qSum => widget.questions.fold(0.0, (a, q) => a + q.score);
@@ -286,7 +287,7 @@ class _ResultScreenState extends State<ResultScreen> {
       'passed': _passed,
       'notes': widget.notes,
       'createdAt': Timestamp.fromDate(s.createdAt),
-      'createdAtText': dateText(s.createdAt),
+      'createdAtText': dateText(Clock.gz(s.createdAt)),
       'finishedAt': Timestamp.fromDate(_finishedAt),
       'durationSeconds': durationSec,
       'syncedAt': FieldValue.serverTimestamp(),
@@ -328,7 +329,7 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget build(BuildContext context) {
     final s = widget.setup;
     final total = _total;
-    final color = _passed ? okGreen : const Color(0xFFC0392B);
+    final color = _passed ? okGreen : badRed;
     return PopScope(
       canPop: !_saved,
       onPopInvokedWithResult: (didPop, _) {

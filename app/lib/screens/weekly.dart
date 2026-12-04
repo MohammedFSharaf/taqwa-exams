@@ -6,10 +6,12 @@ import '../logic.dart';
 import '../repo.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
+import '../labels.dart';
 
 /// بداية الأسبوع (السبت) مع إزاحة بالأسابيع
 DateTime weekStart(int offset) {
-  final n = DateTime.now();
+  final n = Clock.now();
   final today = DateTime(n.year, n.month, n.day);
   final back = (today.weekday - DateTime.saturday) % 7; // السبت = 6
   // بالتقويم (وليس بالساعات) حتى لا يخطئ يومًا عند تغيّر التوقيت الصيفي
@@ -69,9 +71,9 @@ class WeekSum {
 Widget _statusDot(String? st) {
   final (Color c, String t) = switch (st) {
     'recited' => (okGreen, '✓'),
-    'absent' => (const Color(0xFFC0392B), 'غ'),
-    'excused' => (const Color(0xFFC88A12), 'ع'),
-    'norecite' => (const Color(0xFFE57373), 'ل'),
+    'absent' => (badRed, 'غ'),
+    'excused' => (warnAmber, 'ع'),
+    'norecite' => (softRed, 'ل'),
     _ => (Colors.grey, '·'),
   };
   return Container(
@@ -84,48 +86,15 @@ Widget _statusDot(String? st) {
   );
 }
 
-Widget _weekNav(BuildContext context, int offset, ValueChanged<int> set) => Panel(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      child: Row(children: [
-        IconButton(
-          tooltip: 'الأسبوع السابق',
-          onPressed: () {
-            haptic();
-            set(offset + 1);
-          },
-          icon: Transform.flip(flipX: true, child: Icon(Symbols.chevron_left_rounded, color: context.accent)),
-        ),
-        Expanded(
-          child: Column(children: [
-            Text(weekTitle(offset),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: context.ink, fontWeight: FontWeight.w800, fontSize: 15)),
-            if (offset == 0) Text('هذا الأسبوع', style: TextStyle(color: context.sub, fontSize: 11.5)),
-          ]),
-        ),
-        IconButton(
-          tooltip: 'الأسبوع التالي',
-          onPressed: offset == 0
-              ? null
-              : () {
-                  haptic();
-                  set(offset - 1);
-                },
-          icon: Icon(Symbols.chevron_left_rounded, color: offset == 0 ? context.line : context.accent),
-        ),
-      ]),
-    );
+Widget _weekNav(BuildContext context, int offset, ValueChanged<int> set) => PeriodNav(
+    title: weekTitle(offset),
+    offset: offset,
+    onChanged: set,
+    currentLabel: 'هذا الأسبوع',
+    prevTip: 'الأسبوع السابق',
+    nextTip: 'الأسبوع التالي');
 
-Widget _kpi(BuildContext context, String n, String l, {Color? color}) => Expanded(
-      child: Panel(
-        margin: EdgeInsets.zero,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-        child: Column(children: [
-          Text(n, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color ?? context.ink)),
-          Text(l, style: TextStyle(fontSize: 12, color: context.sub)),
-        ]),
-      ),
-    );
+Widget _kpi(BuildContext context, String n, String l, {Color? color}) => StatTile(n, l, color: color);
 
 // ===================== سجل الأسبوع للحلقة =====================
 class WeeklyScreen extends StatefulWidget {
@@ -216,10 +185,10 @@ class _WeeklyScreenState extends State<WeeklyScreen> {
   Widget _row(Student s, List<Map<String, dynamic>> logs) {
     final w = WeekSum(logs);
     final color = logs.isEmpty
-        ? const Color(0xFF9AAAB6)
+        ? mutedGrey
         : w.absent >= 2
-            ? const Color(0xFFC0392B)
-            : (w.present == 0 ? const Color(0xFFC88A12) : okGreen);
+            ? badRed
+            : (w.present == 0 ? warnAmber : okGreen);
     final nl = w.newLabels, rl = w.reviewLabels;
     return Panel(
       margin: const EdgeInsets.only(bottom: 8),
@@ -288,13 +257,7 @@ class _StudentWeekScreenState extends State<StudentWeekScreen> {
   late int _offset = widget.offset;
   late final Stream<List<Map<String, dynamic>>> _logs = widget.testLogs ?? Repo.I.halaqaLogs(widget.halaqaId);
 
-  static String _status(String? s) => switch (s) {
-        'recited' => 'سمّع',
-        'norecite' => 'لم يسمّع',
-        'absent' => 'غائب',
-        'excused' => 'غائب بعذر',
-        _ => '',
-      };
+  static String _status(String? s) => statusLabel(s);
 
   @override
   Widget build(BuildContext context) {
@@ -388,7 +351,7 @@ class _StudentWeekScreenState extends State<StudentWeekScreen> {
 
   /// الشيخ يعدّل تسجيلات آخر 7 أيام (بما فيها اليوم)
   bool _editable(Map<String, dynamic> l) {
-    final n = DateTime.now();
+    final n = Clock.now();
     final from = dayKey(DateTime(n.year, n.month, n.day - 6));
     final d = (l['date'] ?? '').toString();
     return d.compareTo(from) >= 0 && d.compareTo(dayKey(n)) <= 0;

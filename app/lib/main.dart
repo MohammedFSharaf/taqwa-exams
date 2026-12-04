@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'clock.dart';
 import 'firebase_options.dart';
 import 'repo.dart';
 import 'screens/gate.dart';
@@ -27,10 +28,17 @@ Future<void> main() async {
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
   );
   await Repo.I.init();
+  Clock.sync(); // فرق ساعة الجوال عن وقت السيرفر (لا ينتظر)
   UpdateWatcher.I.start();
   NetWatcher.I.start();
+  // رفض السيرفر لحفظ ← رسالة واضحة بدل الصمت
+  Repo.onWriteError = (m) => appMessengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(m), duration: const Duration(seconds: 8)));
   runApp(const TaqwaApp());
 }
+
+final GlobalKey<ScaffoldMessengerState> appMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 class TaqwaApp extends StatelessWidget {
   const TaqwaApp({super.key});
@@ -133,6 +141,7 @@ class TaqwaApp extends StatelessWidget {
           );
         },
         navigatorKey: appNavigatorKey,
+        scaffoldMessengerKey: appMessengerKey,
         home: const GateScreen(),
       ),
     );

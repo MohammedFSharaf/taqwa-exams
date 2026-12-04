@@ -7,6 +7,7 @@ import '../logic.dart';
 import 'finish.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 /// شاشة الأسئلة: زر خطأ (−1) وزر تنبيه (−½) لكل سؤال
 class ExamScreen extends StatefulWidget {
@@ -205,7 +206,7 @@ class _ExamScreenState extends State<ExamScreen> {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 14),
               child: Center(
-                child: Text(fmtDuration(DateTime.now().difference(s.createdAt).inSeconds),
+                child: Text(fmtDuration(Clock.nowUtc().difference(s.createdAt).inSeconds),
                     style: TextStyle(
                         fontSize: 15, color: context.sub, fontFeatures: const [FontFeature.tabularFigures()])),
               ),
@@ -250,7 +251,7 @@ class _ExamScreenState extends State<ExamScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                _counterButton('خطأ', '−1', const Color(0xFFC0392B), 'e'),
+                _counterButton('خطأ', '−1', badRed, 'e'),
                 const SizedBox(width: 12),
                 _counterButton('تنبيه', '−½', const Color(0xFFD39A12), 'a'),
               ],

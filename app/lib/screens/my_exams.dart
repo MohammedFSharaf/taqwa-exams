@@ -6,6 +6,7 @@ import '../logic.dart';
 import '../repo.dart';
 import 'ui.dart';
 import 'widgets.dart';
+import '../clock.dart';
 
 /// الاختبارات: اختباراتي / كل الاختبارات، مجمّعة حسب اليوم
 class MyExamsScreen extends StatefulWidget {
@@ -105,7 +106,7 @@ class _ExamListState extends State<ExamList> {
   int _limit = 60;
 
   static String _dayHeader(DateTime d) {
-    final n = DateTime.now();
+    final n = Clock.now();
     final today = DateTime.utc(n.year, n.month, n.day);
     final day = DateTime.utc(d.year, d.month, d.day);
     final diff = today.difference(day).inDays;
@@ -160,7 +161,7 @@ class _ExamListState extends State<ExamList> {
               for (final d in docs.take(_limit)) {
                 final e = d.data();
                 final t = e['createdAt'];
-                final dt = t is Timestamp ? t.toDate() : null;
+                final dt = t is Timestamp ? Clock.gz(t.toDate()) : null;
                 final h = dt == null ? '' : _dayHeader(dt);
                 if (h != lastDay) {
                   lastDay = h;

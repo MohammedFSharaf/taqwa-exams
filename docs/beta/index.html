@@ -2418,8 +2418,11 @@ function reviewLeft(st){
     since = hit ? hit.date : lp;
   } else since = lp;
   if (!since) return null;
-  const days = Math.round((new Date(dayKey(nowG()) + "T12:00:00") - new Date(since + "T12:00:00")) / 86400000);
-  return { left: step.reviewDays - days, total: step.reviewDays };
+  const today = dayKey(nowG());
+  const days = Math.round((new Date(today + "T12:00:00") - new Date(since + "T12:00:00")) / 86400000);
+  // أيام الإجازة (للمركز أو للحلقة) بعد بداية المهلة لا تُحسب — مثل التطبيق
+  const off = new Set(S.holidays.filter(h => h.kind !== "extra" && (h.halaqaId === "all" || h.halaqaId === st.halaqaId) && h.date > since && h.date <= today).map(h => h.date)).size;
+  return { left: step.reviewDays - (days - off), total: step.reviewDays };
 }
 function deadlinePill(st){
   const r = reviewLeft(st); if (!r) return "";

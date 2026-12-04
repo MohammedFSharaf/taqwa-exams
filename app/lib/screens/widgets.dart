@@ -16,6 +16,24 @@ const Color goldButton = Color(0xFFE3B21B);
 const Color okGreen = Color(0xFF1E8A4C);
 const Color skyLight = Color(0xFFE6F2FA);
 const Color pageBg = Color(0xFFF6FAFD);
+// ألوان الحالات (موحّدة في كل الشاشات)
+const Color badRed = Color(0xFFC0392B); // غائب / لم يجتز
+const Color warnAmber = Color(0xFFC88A12); // بعذر / تنبيه
+const Color softRed = Color(0xFFE57373); // حضر ولم يسمّع
+const Color mutedGrey = Color(0xFF9AAAB6); // لم يُسجَّل
+const Color goldInk = Color(0xFF3B2C00); // النص على الأزرار الذهبية
+const LinearGradient goldGradient = LinearGradient(colors: [Color(0xFFF2C94C), Color(0xFFDDA915)]);
+/// ظل شريط الأزرار السفلي
+const List<BoxShadow> barShadow = [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))];
+
+/// لون حالة الحضور في السجل اليومي
+Color statusColor(String? st) => switch (st) {
+      'recited' => okGreen,
+      'absent' => badRed,
+      'excused' => warnAmber,
+      'norecite' => softRed,
+      _ => mutedGrey,
+    };
 
 /// الواجهة العلوية: شعار المركز واسمه وشعار «نحو مدرسة قرآنية»
 class AppHeader extends StatelessWidget {

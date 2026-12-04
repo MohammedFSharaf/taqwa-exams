@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'logic.dart';
 import 'quran_data.dart';
+import 'clock.dart';
 
 // ===== محرك السجل اليومي (مطابق لمنطق لوحة الإدارة) =====
 const int nAyah = 6236;
@@ -442,16 +443,25 @@ String? reviewSince(String dir, DailyStatus st, List<Map<String, dynamic>> logs,
   return lastPassDate.isEmpty ? null : lastPassDate;
 }
 
-/// الأيام المتبقية من المهلة (سالب = متجاوز)، أو null
-int? reviewDaysLeft(String dir, DailyStatus st, List<Map<String, dynamic>> logs, String lastPassDate) {
+/// أيام الإجازة (للمركز أو لهذه الحلقة) — لا تُحسب من مهلة المراجعة
+Set<String> holidayDaysOf(List<Map<String, dynamic>> holidays, String halaqaId) => {
+      for (final h in holidays)
+        if (h['kind'] != 'extra' && (h['halaqaId'] == 'all' || h['halaqaId'] == halaqaId)) (h['date'] ?? '').toString()
+    };
+
+/// الأيام المتبقية من المهلة (سالب = متجاوز)، أو null. أيام الإجازة بعد بداية المهلة لا تُحسب.
+int? reviewDaysLeft(String dir, DailyStatus st, List<Map<String, dynamic>> logs, String lastPassDate,
+    {Set<String> holidays = const {}}) {
   final since = reviewSince(dir, st, logs, lastPassDate);
   if (since == null || since.isEmpty) return null;
   final d = DateTime.tryParse(since);
   if (d == null) return null;
-  final n = DateTime.now();
+  final n = Clock.now();
   // فرق الأيام بالتقويم (UTC) حتى لا يخطئ يومًا عند تغيّر التوقيت الصيفي
   final days = DateTime.utc(n.year, n.month, n.day).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
-  return st.step!.reviewDays - days;
+  final today = dayKey(n);
+  final off = holidays.where((h) => h.compareTo(since) > 0 && h.compareTo(today) <= 0).length;
+  return st.step!.reviewDays - (days - off);
 }
 
 String reviewDeadlineText(int left, int total) {
